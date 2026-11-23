@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>3D Modeler</title>
+  <rect width="256" height="256" rx="56" fill="#059669"/>
+  <rect x="2" y="2" width="252" height="252" rx="54" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="4"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round">
+    <line x1="56" y1="30" x2="200" y2="30"/>
+    <line x1="56" y1="18" x2="56" y2="42"/>
+    <line x1="200" y1="18" x2="200" y2="42"/>
+  </g>
+  <polygon points="128,60 200,100 128,140 56,100" fill="#FFFFFF"/>
+  <polygon points="56,100 128,140 128,220 56,180" fill="#FFFFFF" fill-opacity="0.8"/>
+  <polygon points="128,140 200,100 200,180 128,220" fill="#FFFFFF" fill-opacity="0.55"/>
+</svg>

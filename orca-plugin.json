@@ -1,0 +1,113 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "3d-modeler",
+  "name": "3D Modeler",
+  "version": "0.13.0",
+  "description": "Build solid parts from numbers. A recipe file (.3dparam: parameters and steps as plain JSON) becomes a closed 3D model you can see, measure, check for 3D printing and export as a copy (3MF, STL, GLB, OBJ, PLY). Change a number and the shape follows at once; an agent can write the recipe file and the editor takes it over. This small edition uses the fast mesh kernel only: fillets, chamfers, hollow bodies and STEP export need a precise kernel that is not included, and the interface marks them as such. Runs fully offline and asks for no permissions.",
+  "license": "MIT AND Apache-2.0",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "docs/images/cover.png",
+    "alt": "A box and its lid built from numbers: five parameters on the left, both parts with dimensions in the view, steps and 3D-printing check on the right"
+  },
+  "screenshots": [
+    {
+      "path": "docs/images/params-light.png",
+      "alt": "A plate with four holes and a slot: the parameters on the left, the steps and the check card on the right",
+      "caption": "Change a number, the shape follows",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/notice-light.png",
+      "alt": "A recipe with a fillet step opened in the small edition: a notice says the step needs the precise kernel, which is not included; the steps stay listed",
+      "caption": "Steps that need the precise kernel are marked, not broken",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/menu-light.png",
+      "alt": "The Add step menu: box, cylinder, sphere, extrusion, revolve and hole as usual; fillet, chamfer and shell listed with the note that they need the precise kernel",
+      "caption": "Fillet, chamfer and shell are listed and marked, not hidden",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/check-dark.png",
+      "alt": "A pipe clamp on a dark background: parameters, five steps, and the check card with size, volume, weight, thinnest wall and overhangs",
+      "caption": "Check the part the way a 3D printer sees it",
+      "theme": "dark"
+    },
+    {
+      "path": "docs/images/export-light.png",
+      "alt": "The export dialog with 3D file chosen: the formats 3MF, STL, GLB, OBJ, PLY and STEP (marked as needing the precise kernel), file name, size and Save as",
+      "caption": "Export a copy: 3MF, STL, GLB, OBJ or PLY",
+      "theme": "light"
+    },
+    {
+      "path": "docs/images/recipe-light.png",
+      "alt": "The recipe of a bracket as plain JSON text in the Recipe card: parameters and steps, the file an agent can write and the editor takes over",
+      "caption": "The recipe is a plain text file",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "capabilities": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "modeler",
+        "title": "3D Modeler",
+        "extensions": [
+          ".3dparam"
+        ],
+        "entry": "editor/index.html",
+        "priority": "default",
+        "contentKind": "text",
+        "frame": "isolated"
+      }
+    ],
+    "panels": [
+      {
+        "id": "modeler",
+        "title": "3D Modeler",
+        "icon": "package",
+        "entry": "editor/panel.html"
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "plate",
+        "title": "3D Modeler: Plate with holes",
+        "extension": ".3dparam",
+        "template": "editor/templates/plate.3dparam"
+      },
+      {
+        "id": "angle",
+        "title": "3D Modeler: Angle bracket",
+        "extension": ".3dparam",
+        "template": "editor/templates/angle.3dparam"
+      },
+      {
+        "id": "enclosure",
+        "title": "3D Modeler: Enclosure with lid",
+        "extension": ".3dparam",
+        "template": "editor/templates/enclosure.3dparam"
+      },
+      {
+        "id": "spacer",
+        "title": "3D Modeler: Spacer",
+        "extension": ".3dparam",
+        "template": "editor/templates/spacer.3dparam"
+      },
+      {
+        "id": "gear",
+        "title": "3D Modeler: Gear blank",
+        "extension": ".3dparam",
+        "template": "editor/templates/gear-blank.3dparam"
+      }
+    ]
+  }
+}

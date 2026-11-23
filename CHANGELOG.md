@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.13.0 (first public release, small edition)
+
+- **First public release.** The earlier version numbers (0.1.0 to 0.12.0, summarised below) were development steps and were never released.
+- **Small edition: the fast mesh kernel only** (manifold-3d, 0.5 MB). The precise kernel (OpenCascade through replicad, the LGPL-2.1 part) is **not included**, so nothing in this package is LGPL (`LICENSES.md`, `THIRD_PARTY_NOTICES.md`). A later version may bring it along; nothing is promised.
+- **What the interface does without it:** the steps **Fillet**, **Chamfer** and **Shell** stay in the "+ Feature" list and **STEP** stays in the Export dialog, each marked "needs the precise kernel (not included in this edition)" (also in the name that keyboard and screen-reader users hear); choosing one says why it is not available. A recipe that uses such a step, or says `"engine": "precise"`, opens with a notice instead of an error: its steps are listed, its numbers can be edited, no shape is calculated and nothing can be exported from it. On the command line the same recipe is an error with exit code 1 (step number and code `noprecise`).
+- **No compressed files:** `manifold.wasm` is shipped as it is (the catalog accepts no `.gz`), loaded with a plain `fetch`.
+- **Reproducible vendoring:** `npm ci && npm run build` rebuilds `editor/vendor` from the locked npm packages (`package-lock.json`), `npm run verify-build` compares, `dev/gen-vendored.mjs` writes `docs/VENDORED.md`; the notice names Clipper2 inside the manifold module.
+- **Store pictures** (`docs/images`, made by `dev/make-shots.mjs` from this edition) and the manifest's cover and screenshots; the copyright line of `LICENSE` is "LifeGood-acc and contributors"; `dev/privacy-check.sh` (files, history, identities, images).
+- **Fixed:** the step list showed the raw keys `type_fillet`, `type_chamfer` and `type_shell` for the modifier steps; they have names now (test: every step type has a name).
+- **The Modeler wears the viewers' clothes:** a bar with symbols in front of the words (the words go first when the window narrows, the symbol stays and every button keeps its spoken name), the view as a card, cards instead of tabs from 1200 px (three columns), a status bar with the triangles, the kernel, the time of the last build and the version, the start page in the view card with the plugin's mark, the shared tokens of the viewers for light and dark.
+- Permissions: `sandboxed-ui`, no capabilities, no network, no `eval`.
+
+## Development history before the first release (never released)
+
+- **0.12.0:** the weight in the Check tab is marked as an estimate (mark "Estimate", "≈", tooltip with material and density).
+- **0.11.x:** own app icon (a solid cube with a dimension line on a green tile); measuring with the shared tool (distance, angle, circle, edge, chain; checked against known sizes by a browser test); parts selectable in the view and in the Check tab; "triangle mesh over the surface" in the Appearance menu; the source offer no longer claims more than exists.
+- **0.10.0:** export as a 3D file, a picture (PNG of the view, size, transparent) or a film (WebM, one turn).
+- **0.9.0:** the toolbar and the keys of the viewers (View, Surface | Appearance, Measure, Export, More); single-character keys can be turned off (WCAG 2.1.4).
+- **0.7.x:** the same operating logic as the viewers (Surface ⇄ Mesh, Appearance, More, keys M, W, G).
+- **0.6.0:** `LICENSES.md` (every license on one page), the licenses dialog in the plugin.
+- **0.5.0:** more tests (fuzz, memory); the precise kernel was proven inside Orca's real panel frame (no `eval`, no new permissions); that kernel is not part of this edition.
+- **0.4.0:** the Features form (add, move, copy, delete steps; a form per step), patterns (in a row, in a circle), mirror, counterbore and countersink, several parts in one recipe, the overhang hint, the wall scan over a grid, light and dark theme, 420 px and 320 px layouts, ARIA.
+- **0.3.0:** the agent bridge: the open editor takes a changed file at once (three-way merge by parameter name), errors carry their line and column, the command line `tools/3dparam.mjs` (`check`, `build`, `schema`), the JSON Schema, `docs/AGENT-GUIDE.md`, `docs/FORMAT.md`, six examples.
+- **0.2.0:** the recipe steps fillet, chamfer (edge rules instead of clicks) and shell (hollow) and STEP export, made by a precise kernel that is loaded only when needed; the recipe field `engine`. This edition does not include that kernel (see 0.13.0).
+- **0.1.0:** the first version: recipe format `.3dparam` (parameters with expressions; box, cylinder, sphere, extrude, revolve, hole; patterns, mirror), the mesh kernel manifold-3d in a worker, live preview, checks for 3D printing, export as a copy (3MF, STL, GLB, OBJ, PLY), undo and redo, five templates, `sandboxed-ui` with no capabilities.
