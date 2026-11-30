@@ -1,5 +1,7 @@
 # 3D Modeler (Orca plugin)
 
+<img src="editor/icon.png" width="96" height="96" alt="3D Modeler logo, a white extrusion arrow above a block on a green tile">
+
 Build solid parts from numbers. A **recipe** (a small `.3dparam` JSON file: parameters and steps) becomes a closed 3D model you can see, measure, check for
 3D printing and **export as a copy** (3MF, STL, GLB, OBJ, PLY). Change a number and the shape follows at once. An agent can write the recipe file; the
 editor takes the change over. Runs fully offline.
