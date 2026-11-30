@@ -30,6 +30,13 @@ try {
   await b.click('#tab-check')
   await shot('enclosure.png')
 
+  await load(tpl("enclosure"), { theme: "dark" })
+  await b.click("#tab-check")
+  await b.click("#part-row-0")
+  await b.waitFor(`document.querySelector("#part-row-0").getAttribute("aria-pressed") === "true"`, 5000, "selected enclosure part")
+  await b.waitFor(`document.getElementById("toast").hidden`, 6000, "selection toast dismissed")
+  await shot("selection-dark.png")
+
   await load(tpl("flange"), { w: 1152, h: 720, scale: 1600 / 1152 })
   await b.click("#tab-params")
   const originalVolume = await b.ev("window.__h.state.build.analysis.volume_mm3")

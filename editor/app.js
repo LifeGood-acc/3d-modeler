@@ -596,7 +596,7 @@ function onAddParam() {
 }
 
 // ----- features: the tab lives in features-ui.js -----
-/** Choose a part (index, or -1 for none); `toggle`: the same part again clears the choice. The view covers it in blue, the Check tab shows its card. */
+/** Choose a part (index, or -1 for none); `toggle`: the same part again clears the choice. The view highlights it and the Check tab shows its card. */
 function selectPart(k, { toggle = false } = {}) {
   const count = state.build && state.build.partList ? state.build.partList.length : 0
   let next = k >= 0 && k < count ? k : -1

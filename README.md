@@ -16,7 +16,7 @@ In the tab bar’s **+** menu, choose **3D Modeler: Bolt-circle flange**. In **P
 
 ![Six-hole and four-hole flanges with the same outer diameter and bolt circle](docs/images/flange-bolt-count.png)
 
-[Inspect the enclosure and lid together in the editor](docs/images/enclosure.png)
+[Inspect the enclosure and lid together in the editor](docs/images/enclosure.png). [See the selected enclosure body in dark mode](docs/images/selection-dark.png).
 
 ## Rights it asks for
 
@@ -72,6 +72,8 @@ Z is up (the print convention); GLB copies are turned to Y up. The full field li
 - **Command line, same code, no Orca:** `node tools/3dparam.mjs check part.3dparam` (add `--json`, `--param name=value`) prints size, volume, weight, watertight, parts, thinnest wall, or `file:line:column: error: ... [step N, path]` with exit code 1; `node tools/3dparam.mjs build part.3dparam --out part.3mf` (also `.glb .stl .obj .ply`; `.step` needs the precise kernel and is refused here) writes the same bytes as the editor's export (a test compares them). `node tools/3dparam.mjs schema` prints the JSON Schema.
 
 ## Small edition
+
+[See how the editor marks steps that require the precise kernel](docs/images/notice-light.png).
 
 - **Mesh kernel** (manifold-3d, 0.5 MB, a few milliseconds): booleans, extrusions, patterns, holes. Circles are 48-sided polygons (`segments` 8 to 256). The result is always a closed mesh.
 - **What is not included:** the precise kernel (OpenCascade through replicad), which gives exact circles, fillet and chamfer on chosen edges, hollowing and STEP export. In the interface the steps **Fillet**, **Chamfer** and **Shell** stay in the "+ Feature" list, marked *needs the precise kernel (not included in this edition)*, with the same words as the name that keyboard and screen-reader users hear; choosing one says why it cannot be added. In the Export dialog **STEP** is listed the same way and "Make copy" stays off while it is chosen.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.2
+
+- Use emerald accents for controls, keyboard focus, and the selected part in both themes.
+- Keep selection highlights out of exported meshes and images.
+- Refresh the English gallery from the small edition, including the selected enclosure.
+
 ## 0.13.1
 
 - Create a bolt-circle flange from the New menu, then set the bolt count, hole size and counterbore dimensions.

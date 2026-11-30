@@ -46,7 +46,7 @@ export function createView(canvas, labelsEl, { format = (v) => String(v), onChan
   let mesh = null
   let edges = null
   let tris = null // the triangle lines over the surface (made when first asked for)
-  let selMesh = null // the blue cover of the selected part
+  let selMesh = null // the temporary cover of the selected part
   let selected = -1 // index of the selected part (several parts only)
   let ranges = null // [{ start, end }] triangle ranges of the parts in the merged mesh, or null for one part
   const ray = new THREE.Raycaster()
@@ -110,6 +110,8 @@ export function createView(canvas, labelsEl, { format = (v) => String(v), onChan
       selMesh = null
     }
   }
+  const selectionColor = () => getComputedStyle(canvas).getPropertyValue('--on').trim()
+
   function applySelection() {
     if (selMesh) {
       group.remove(selMesh)
@@ -121,7 +123,7 @@ export function createView(canvas, labelsEl, { format = (v) => String(v), onChan
     const r = ranges[selected]
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(mesh.geometry.getAttribute('position').array.slice(r.start * 9, r.end * 9), 3))
-    selMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))
+    selMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: selectionColor(), transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))
     group.add(selMesh)
   }
   /** The part (index) under a client position, or -1. */
@@ -213,6 +215,7 @@ export function createView(canvas, labelsEl, { format = (v) => String(v), onChan
   function applyPalette() {
     const p = palette()
     if (mesh) mesh.material.color.setHex(p.mesh)
+    if (selMesh) selMesh.material.color.set(selectionColor())
     if (edges) edges.material.color.setHex(p.edge)
     if (tris) tris.material.color.setHex(p.edge)
     if (grid) {
