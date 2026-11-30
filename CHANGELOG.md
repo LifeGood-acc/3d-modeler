@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.1
+
+- Create a bolt-circle flange from the New menu, then set the bolt count, hole size and counterbore dimensions.
+- The new extrusion icon appears in the catalog and start screen. Selected steps and tabs have green edges in both themes.
+- Escape closes the export dialog after saving a copy.
+- The English gallery shows how to edit dimensions, inspect printability and export a mesh.
+
 ## 0.13.0 (first public release, small edition)
 
 - **First public release.** The earlier version numbers (0.1.0 to 0.12.0, summarised below) were development steps and were never released.

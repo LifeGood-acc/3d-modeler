@@ -233,6 +233,8 @@ async function saveCopy(ctx, info, btn) {
   const { state, T, fmt, log } = ctx
   const ex = state.exported
   if (!ex) return
+  const restoreFocus = document.activeElement === btn
+  if (restoreFocus) info.focus({ preventScroll: true })
   btn.disabled = true
   try {
     const data = ex.bytes.buffer.slice(ex.bytes.byteOffset, ex.bytes.byteOffset + ex.bytes.byteLength)
@@ -243,6 +245,7 @@ async function saveCopy(ctx, info, btn) {
     info.textContent = T('ex_failed', { why: String((e && e.message) || e).slice(0, 120) })
   } finally {
     btn.disabled = false
+    if (restoreFocus && document.activeElement === info) btn.focus({ preventScroll: true })
   }
 }
 

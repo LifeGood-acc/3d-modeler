@@ -513,7 +513,7 @@ function paramStatus(name, entry, resolved) {
   const value = resolved.values[name]
   const raw = rawValue(entry)
   const isNum = typeof raw === 'number'
-  return { err, value, isNum, text: err ? '' : (isNum ? '' : '= ' + fmt(value, 3) + ' ') + T(unit(entry) === 'deg' ? 'deg' : unit(entry) === 'mm' ? 'mm' : 'count') }
+  return { err, value, isNum, text: err ? '' : (isNum ? '' : '= ' + fmt(value, 3) + ' ') + T(unit(entry)) }
 }
 function renderParams(pane, force) {
   const r = state.recipe
@@ -547,7 +547,7 @@ function renderParams(pane, force) {
     const entry = params[k]
     const st = paramStatus(k, entry, resolved)
     const label = labelOf(k, entry, lang)
-    const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', value: String(rawValue(entry)), 'data-name': k, 'aria-label': T('param_input', { label, unit: unit(entry) }), 'aria-invalid': String(!!st.err), disabled: readOnly() })
+    const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', value: String(rawValue(entry)), 'data-name': k, 'aria-label': T(unit(entry) === 'count' ? 'param_input_count' : 'param_input', { label, unit: T(unit(entry)) }), 'aria-invalid': String(!!st.err), disabled: readOnly() })
     wireParamInput(input, k)
     return [
       h('tr', { class: used.includes(k) ? 'hl' : '' }, h('td', { class: 'l' }, label, label !== k ? h('small', { text: k }) : null), h('td', {}, input), h('td', { class: 'u', 'data-unit': k, text: st.text })),
@@ -834,7 +834,7 @@ function openNewDialog() {
         fill(
           body,
           h('p', { class: 'lead', text: T('new_params_lead', { name: T('tpl_' + key) }) }),
-          h('table', { class: 'p' }, h('tbody', {}, names.map((k, n) => h('tr', {}, h('td', { class: 'l' }, labelOf(k, recipe.params[k], lang), h('small', { text: k })), h('td', {}, inputs[n]), h('td', { class: 'u', text: T(unit(recipe.params[k]) === 'deg' ? 'deg' : 'mm') }))))),
+          h('table', { class: 'p' }, h('tbody', {}, names.map((k, n) => h('tr', {}, h('td', { class: 'l' }, labelOf(k, recipe.params[k], lang), h('small', { text: k })), h('td', {}, inputs[n]), h('td', { class: 'u', text: T(unit(recipe.params[k])) }))))),
           err,
           h('div', { class: 'row end' }, h('button', { type: 'button', text: T('back'), onclick: cards }), h('button', { type: 'button', text: T('cancel'), onclick: close }), make)
         )

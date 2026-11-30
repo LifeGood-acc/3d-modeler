@@ -6,13 +6,15 @@ editor takes the change over. Runs fully offline.
 
 **This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need a precise kernel that is **not included**: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
 
-![Six-hole and four-hole flanges with the same outer diameter and bolt circle](docs/images/cover.png)
+![Four-hole bolt-circle flange beside its editable parameters in 3D Modeler](docs/images/cover.png)
 
 ### Try a bolt-circle flange
 
 In the tab bar’s **+** menu, choose **3D Modeler: Bolt-circle flange**. In **Parameters**, change **Bolt count** from 6 to 4. The counterbored holes move to quarter turns around the 60 mm bolt circle. Use **Check** to inspect the part, then **Export…** to save a mesh copy.
 
-[See the editor with an enclosure recipe open](docs/images/enclosure.png)
+![Six-hole and four-hole flanges with the same outer diameter and bolt circle](docs/images/flange-bolt-count.png)
+
+[Inspect the enclosure and lid together in the editor](docs/images/enclosure.png)
 
 ## Rights it asks for
 
@@ -74,7 +76,7 @@ Z is up (the print convention); GLB copies are turned to Y up. The full field li
 - **A recipe that needs it** (a `fillet`, `chamfer` or `shell` step, also together with `"engine": "mesh"`, or `"engine": "precise"`) opens normally: its steps are listed and its numbers can be edited, but no shape is calculated, and a notice names the step and says the precise kernel is not in this edition. Nothing is exported from such a recipe, so no part without its rounding is ever made by mistake. Take the step out (or set `"engine"` to `"auto"`) to see the rest. On the command line the same recipe is reported as an error with exit code 1. `examples/soap-dish.3dparam` is such a recipe.
 - **Later:** a later version may bring the precise kernel along. It would be LGPL-2.1 (OpenCascade) and would come with its source and license texts. Nothing is promised here.
 
-![In a narrow tab the toolbar keeps its symbols and the sidebar is a sheet under the view](docs/images/narrow-dark.png)
+![Use the Check tab below the pipe clamp to inspect its dimensions in a narrow window](docs/images/narrow-dark.png)
 
 ## Operating logic
 

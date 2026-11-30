@@ -4,7 +4,7 @@
     "od": {"value": 80, "label": {"en": "Outside diameter", "de": "Außendurchmesser"}},
     "thickness": {"value": 8, "label": {"en": "Plate thickness", "de": "Plattendicke"}},
     "bore": {"value": 24, "label": {"en": "Centre bore diameter", "de": "Durchmesser der Mittelbohrung"}},
-    "bolts": {"value": 6, "label": {"en": "Bolt count", "de": "Anzahl Schraubenlöcher"}},
+    "bolts": {"value": 6, "unit": "count", "label": {"en": "Bolt count", "de": "Anzahl Schraubenlöcher"}},
     "bolt_circle": {"value": 60, "label": {"en": "Bolt circle diameter", "de": "Lochkreisdurchmesser"}},
     "bolt_d": {"value": 6.5, "label": {"en": "Bolt hole diameter", "de": "Durchmesser der Schraubenbohrung"}},
     "head_d": {"value": 11, "label": {"en": "Counterbore diameter", "de": "Durchmesser der Zylindersenkung"}},
