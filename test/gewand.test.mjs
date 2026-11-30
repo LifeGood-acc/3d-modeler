@@ -55,12 +55,10 @@ test('every button of the bar has a spoken name (aria-label key or visible word)
   assert.equal(t('en', 'panel_btn'), 'Sidebar')
 })
 
-test('the plugin mark: its colour is the token --plugin, only in the start page; no other place builds one', () => {
-  assert.match(css, /--plugin:\s*#059669/)
-  assert.equal((app.match(/class="brand-mark"/g) || []).length, 1)
-  assert.ok(app.indexOf('class="brand-mark"') > app.indexOf('function showStart'), 'the mark is built in showStart')
-  assert.ok(!html.includes('brand-mark'), 'the page itself carries no mark (only the empty view builds one)')
-  assert.ok(!/--plugin/.test(css.replace(/--plugin:\s*#059669;[^\n]*/, '')), '--plugin is read by no rule of this file (the shell reads it for .bm-tile)')
+test('the start page uses the catalog icon', () => {
+  const icon = JSON.parse(read('orca-plugin.json')).icon
+  const match = app.slice(app.indexOf('function showStart')).match(/h\('img', \{ class: 'brand-mark', src: '\.\/([^']+)'/)
+  assert.equal('editor/' + match?.[1], icon)
 })
 
 test('the sidebar button, the version and the status slot exist once; the columns of the three-column layout come from the shell limits', () => {

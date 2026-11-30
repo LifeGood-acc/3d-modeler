@@ -917,12 +917,9 @@ const exportCtx = {
 function showStart() {
   const s = $('start')
   s.hidden = false
-  const mark = h('div')
-  // the plugin's own mark (the tile of its icon: a ruler over a block), only here in the empty view; the colours come from the CSS tokens (--plugin), the markup is our constant
-  mark.innerHTML = '<svg class="brand-mark" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><rect class="bm-tile" width="256" height="256" rx="56"/><g class="bm-line"><line x1="56" y1="30" x2="200" y2="30"/><line x1="56" y1="18" x2="56" y2="42"/><line x1="200" y1="18" x2="200" y2="42"/></g><polygon class="bm-a" points="128,60 200,100 128,140 56,100"/><polygon class="bm-b" points="56,100 128,140 128,220 56,180"/><polygon class="bm-c" points="128,140 200,100 200,180 128,220"/></svg>'
   fill(s,
     h('div', { class: 'start-card' },
-      mark.firstChild,
+      h('img', { class: 'brand-mark', src: './icon.png', alt: '' }),
       h('h2', { text: T('start_title') }),
       h('p', { class: 'lead', text: T('start_lead') }),
       h('div', { class: 'cards' }, TEMPLATES.map(({ id, key }) => h('button', { type: 'button', class: 'card', dataset: { tpl: id }, onclick: () => useTemplate(id, key) }, h('b', { text: T('tpl_' + key) }), h('small', { text: T('tpl_' + key + '_hint') })))),

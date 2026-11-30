@@ -6,7 +6,7 @@
   "version": "0.13.0",
   "description": "Build solid parts from numbers. A recipe file (.3dparam: parameters and steps as plain JSON) becomes a closed 3D model you can see, measure, check for 3D printing and export as a copy (3MF, STL, GLB, OBJ, PLY). Change a number and the shape follows at once; an agent can write the recipe file and the editor takes it over. This small edition uses the fast mesh kernel only: fillets, chamfers, hollow bodies and STEP export need a precise kernel that is not included, and the interface marks them as such. Runs fully offline and asks for no permissions.",
   "license": "MIT AND Apache-2.0",
-  "icon": "assets/icon.png",
+  "icon": "editor/icon.png",
   "cover": {
     "path": "docs/images/cover.png",
     "alt": "Top views of the bolt-circle flange with six and four counterbored holes on the same 60 mm bolt circle, with an 80 mm outside diameter and 24 mm centre bore"

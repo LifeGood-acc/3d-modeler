@@ -2,7 +2,7 @@
    the measuring list), this file adds what only the Modeler has (the tab row under 1200 px, the parameter table, the step list, the recipe text, menus and dialogs).
    Every colour value stands as a token in the :root block below (and in shell.css); the dark theme swaps tokens only. */
 :root {
-  --plugin: #059669; /* the colour of this plugin in the icon family: only the mark in the empty view uses it, never a button */
+  --model-accent: #047857; /* green selection edge, paired with the plugin icon */
   --view-light: #eceef1; /* the colour behind the shape; pairs light/dark, the dark theme swaps them below (as shell.css does) */
   --view-dark: #15171a;
   --warn-bg-light: #fff4e0;
@@ -21,7 +21,7 @@
   --col-l-w: 292px; /* the left column (Parameters) of the three-column layout */
   color-scheme: light;
 }
-:root.dark { --view: var(--view-dark); --warn-bg: var(--warn-bg-dark); --ok: var(--ok-dark); --dim: var(--dim-dark); color-scheme: dark; }
+:root.dark { --model-accent: #6ee7b7; --view: var(--view-dark); --warn-bg: var(--warn-bg-dark); --ok: var(--ok-dark); --dim: var(--dim-dark); color-scheme: dark; }
 #main { --side-w: 360px; }
 body.three #main { --side-w: 340px; }
 .caret::after { content: none; }
@@ -93,7 +93,7 @@ body.narrow #side { width: 100%; max-width: none; border-top: 1px solid var(--bo
 body.tiny #tabs button { font-size: var(--fs-xs); padding: 8px 1px; } /* 320 px: the five names stay whole */
 #tabs button { flex: 1; border: 0; border-radius: 0; background: transparent; padding: 8px 2px; border-bottom: 2px solid transparent; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #tabs button:hover:not(:disabled) { background: var(--accent); }
-#tabs button[aria-selected="true"] { border-bottom-color: var(--on); font-weight: 600; color: var(--on-text); background: transparent; text-shadow: none; }
+#tabs button[aria-selected="true"] { border-bottom-color: var(--model-accent); font-weight: 600; color: var(--on-text); background: transparent; text-shadow: none; }
 .pane { flex: 1 1 auto; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .lead { color: var(--muted); margin: 0; line-height: 1.45; font-size: var(--fs-s); }
 code, .mono { font-family: var(--orca-font-mono, ui-monospace, Menlo, monospace); }
@@ -125,7 +125,7 @@ td.err { color: var(--bad); font-size: var(--fs-s); }
 /* features */
 .feat { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .fr { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); cursor: pointer; }
-.fr[aria-selected="true"] { border-color: var(--on); background: var(--on-soft); }
+.fr[aria-selected="true"] { border-color: var(--model-accent); box-shadow: inset 3px 0 var(--model-accent); background: var(--card); }
 .fr .n { width: 18px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .fr .t { flex: 1; min-width: 0; }
 .fr .t small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

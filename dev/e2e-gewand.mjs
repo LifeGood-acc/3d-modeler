@@ -7,7 +7,6 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launch } from './cdp.mjs'
-import { edition } from '../editor/src/edition.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null
@@ -168,12 +167,12 @@ try {
   await b.waitFor(`document.getElementById('start') && !document.getElementById('start').hidden`, 20000, 'start')
   await sleep(300)
   g = await geo()
-  check(await b.ev(`document.querySelectorAll('.brand-mark').length === 1 && document.getElementById('start').contains(document.querySelector('.brand-mark')) && getComputedStyle(document.querySelector('.brand-mark .bm-tile')).fill === 'rgb(5, 150, 105)'`), 'empty view: one plugin mark, inside the start page, in the plugin green (#059669)')
+  check(await b.ev(`document.querySelectorAll('.brand-mark').length === 1 && document.getElementById('start').contains(document.querySelector('.brand-mark')) && document.querySelector('.brand-mark').naturalWidth === 256`), 'empty view: one plugin mark, inside the start page, loaded from the catalog image')
   check(!g.col.shown && !g.side.shown, 'empty view: no columns (the start page has the width)')
   check(await b.ev(`document.getElementById('status-version').textContent === 'v${manifest.version}'`), 'empty view: the status bar carries the version too')
   check(await b.ev(`getComputedStyle(document.getElementById('b-panel')).display === 'none'`), 'empty view (three columns): there is no sidebar to switch, the button is not shown')
   check(await b.ev(`[...document.querySelectorAll('#bar button.primary, #bar button[style]')].length === 0 && [...document.querySelectorAll('button')].every((x) => getComputedStyle(x).backgroundColor !== 'rgb(5, 150, 105)')`), 'the plugin green is no button colour')
-  const N = edition.precise ? 6 : 5 // the small edition has no template that needs the precise kernel
+  const N = manifest.contributes.newFiles.length
   check(await b.ev(`document.querySelectorAll('.cards .card').length === ${N}`), `${N} templates to start from`)
   if (shots) await b.shot(join(shots, 'gewand-leer.png'))
   await load(1400)
