@@ -130,7 +130,7 @@ test('export parts reuse the shared writers: STL, GLB, OBJ, PLY, 3MF are written
   b.dispose()
 })
 
-// the five templates against the formulas the mockup shows
+// the templates against the formulas the mockup shows
 test('template enclosure with lid: wall by exact 2D offset, volume = tub + lid', () => {
   const a = vol(tpl('enclosure'))
   const expected = 70 * 45 * 28 - 65.2 * 40.2 * 25.6 + 70 * 45 * 2.4
@@ -154,6 +154,14 @@ test('template gear blank: disc + hub, bore through both', () => {
   const a = vol(tpl('gear-blank'))
   assert.ok(Math.abs(a.volume_mm3 - (poly(24) * 8 + poly(8) * 6 - poly(4) * 14)) < 1e-6)
   assert.equal(a.holes_genus, 1)
+})
+test('bolt-circle flange stays closed as the bolt count changes', () => {
+  for (const bolts of [4, 6]) {
+    const part = vol(tpl('flange'), { bolts })
+    assert.equal(part.watertight, true)
+    assert.equal(part.parts, 1)
+    assert.equal(part.holes_genus, bolts + 1)
+  }
 })
 test('offset that eats the whole profile is an error, not a crash', () => {
   const r = tpl('enclosure')

@@ -9,7 +9,7 @@
   "icon": "assets/icon.png",
   "cover": {
     "path": "docs/images/cover.png",
-    "alt": "A box and its lid built from numbers: five parameters on the left, both parts with dimensions in the view, steps and 3D-printing check on the right"
+    "alt": "Top views of the bolt-circle flange with six and four counterbored holes on the same 60 mm bolt circle, with an 80 mm outside diameter and 24 mm centre bore"
   },
   "screenshots": [
     {
@@ -107,6 +107,12 @@
         "title": "3D Modeler: Gear blank",
         "extension": ".3dparam",
         "template": "editor/templates/gear-blank.3dparam"
+      },
+      {
+        "id": "flange",
+        "title": "3D Modeler: Bolt-circle flange",
+        "extension": ".3dparam",
+        "template": "editor/templates/flange.3dparam"
       }
     ]
   }

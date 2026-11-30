@@ -6,7 +6,13 @@ editor takes the change over. Runs fully offline.
 
 **This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need a precise kernel that is **not included**: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
 
-![The Modeler with a recipe open: parameters on the left, the part in the middle, steps, check and recipe on the right](docs/images/cover.png)
+![Six-hole and four-hole flanges with the same outer diameter and bolt circle](docs/images/cover.png)
+
+### Try a bolt-circle flange
+
+In the tab bar’s **+** menu, choose **3D Modeler: Bolt-circle flange**. In **Parameters**, change **Bolt count** from 6 to 4. The counterbored holes move to quarter turns around the 60 mm bolt circle. Use **Check** to inspect the part, then **Export…** to save a mesh copy.
+
+[See the editor with an enclosure recipe open](docs/images/enclosure.png)
 
 ## Rights it asks for
 
@@ -78,7 +84,7 @@ The toolbar follows the viewers: View ▾ · [Surface ⇄ | Appearance ▾] · M
 
 - `editor/src/` pure code that runs in the frame, in the worker and in Node: `expr.js` (expressions), `recipe.js` (check + plan), `kernel-manifold.js`
   (plan → solid), `thickness.js`, `exports.js`, `history.js`, `params.js`, `worker-client.js`, `normals.js`, `strings.js` (German and English).
-- `worker-handler.js` (the worker protocol, testable in Node), `merge.js` (three-way merge of recipe texts); `editor/app.js`, `view.js`, `ui.js` the page; `editor/worker.js` the calculation worker; `src/edition.js` and `src/engines.js` say which edition this is and which workers it has; `editor/templates/` the five templates; `features-ui.js` the Features tab (a form per step), `export-dialog.js` the export dialog; `src/features.js` (edits of the steps), `src/parts.js` (several parts), `src/overhang.js`, `src/locate.js` (line numbers), `src/diff.js`.
+- `worker-handler.js` (the worker protocol, testable in Node), `merge.js` (three-way merge of recipe texts); `editor/app.js`, `view.js`, `ui.js` the page; `editor/worker.js` the calculation worker; `src/edition.js` and `src/engines.js` say which edition this is and which workers it has; `editor/templates/` the starter templates; `features-ui.js` the Features tab (a form per step), `export-dialog.js` the export dialog; `src/features.js` (edits of the steps), `src/parts.js` (several parts), `src/overhang.js`, `src/locate.js` (line numbers), `src/diff.js`.
 - `editor/vendor/` manifold-3d and three.js (`dev/vendor.json`, `docs/VENDORED.md`); `editor/shared/` holds copies of shared helper code that the sibling viewer plugins use too (a test fails if one is edited here).
 - `tools/lib.mjs` the Node side (same code, no Orca), `tools/3dparam.mjs` the command line, `tools/schema.mjs` the schema; `docs/` format, schema and agent guide; `examples/` recipes an agent can start from. `test/` unit tests, fuzz, repo rules. `dev/` harness, end-to-end test, vendor and sync scripts.
 

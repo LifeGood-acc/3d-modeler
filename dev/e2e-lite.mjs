@@ -184,7 +184,7 @@ try {
   await b.open('/h/index.html?lang=de')
   await b.waitFor(`document.querySelector('[data-tpl]')`, 15000, 'the start page')
   const ids = await b.ev(`[...document.querySelectorAll('[data-tpl]')].map((x) => x.dataset.tpl)`)
-  check(ids.join() === 'plate,angle,enclosure,spacer,gear-blank', 'the start page offers five templates, none that needs the precise kernel', ids.join())
+  check(ids.join() === 'plate,angle,enclosure,spacer,gear-blank,flange', 'the start page offers six templates, none that needs the precise kernel', ids.join())
 
   // ----- narrow: the notice fits -----
   await b.resize(420, 800)
