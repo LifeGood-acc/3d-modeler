@@ -9,7 +9,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8')
 const pageCode = ['editor/index.html', ...readdirSync(new URL('editor/', root)).filter((f) => f.endsWith('.js')).map((f) => 'editor/' + f), ...readdirSync(new URL('editor/src/', root)).map((f) => 'editor/src/' + f), ...readdirSync(new URL('editor/shared/', root)).filter((f) => f.endsWith('.js')).map((f) => 'editor/shared/' + f)].map(read).join('\n')
 
 // ids that the page builds from names (form fields of a step, the fields of the New dialog): only their prefix can be looked up
-const DYNAMIC = /^(ff|np|card)-/
+const DYNAMIC = /^(?:ff-|np-|card-|part-row-)/
 /** The ids a script asks for: getElementById('x'), '#x' in a selector, and the .click('#x') helper. */
 export function idsAskedFor(text) {
   const ids = new Set()
@@ -20,7 +20,10 @@ export function idsAskedFor(text) {
 test('every id the e2e scripts ask for exists in the page code', () => {
   const missing = []
   for (const f of readdirSync(new URL('dev/', root)).filter((n) => /^e2e-.*\.mjs$/.test(n))) {
-    for (const id of idsAskedFor(read('dev/' + f))) if (!pageCode.includes(id) && !(DYNAMIC.test(id) && pageCode.includes(id.split('-')[0] + '-'))) missing.push(`${f}: #${id}`)
+    for (const id of idsAskedFor(read('dev/' + f))) {
+      const prefix = id.match(DYNAMIC)?.[0]
+      if (!pageCode.includes(id) && !(prefix && pageCode.includes(prefix))) missing.push(`${f}: #${id}`)
+    }
   }
   assert.deepEqual(missing, [], 'rename the id in the e2e script too (or the page)')
 })
