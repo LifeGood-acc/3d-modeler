@@ -8,6 +8,7 @@ import { namesUsedBy } from './src/params.js'
 import { evaluate } from './src/expr.js'
 import { isNotice } from './src/recipe.js'
 import { edition } from './src/edition.js'
+import { CLEARANCE_SIZES, CLEARANCE_SERIES, DEFAULT_SERIES, clearanceFor, matchSize, presetEdit, seriesEdit } from './src/clearance.js'
 
 /** What an edit answer of form-logic.js does on the page. */
 function applyEdit(ctx, input, res, commit, typing = true) {
@@ -180,6 +181,24 @@ function form(ctx, r, i, commit) {
     else if (NUMERIC.includes(key)) {
       const lk = T('f_' + (f.type === 'chamfer' && key === 'size' ? 'chamfer' : key))
       fields.push(row(lk, num(lk, path, { optional: OPTIONAL.has(key), ph: OPTIONAL.has(key) ? T('f_auto') : '' })))
+      if (f.type === 'hole' && key === 'd') {
+        // a metric size writes only its number into d; a typed number or expression stays and shows as "free" (nothing is matched into it)
+        const series = CLEARANCE_SERIES.includes(state.holeSeries) ? state.holeSeries : DEFAULT_SERIES
+        const cur = matchSize(f.d, series)
+        const pick = h('select', { id: idOf([...path, 'clearance']), 'aria-label': T('f_clear'), disabled }, [h('option', { value: '', selected: cur === '', text: T('f_clear_free') }), ...CLEARANCE_SIZES.map((z) => h('option', { value: z, selected: cur === z, text: `${z} · ${clearanceFor(z, series)} mm` }))])
+        pick.addEventListener('change', () => {
+          const res = presetEdit(r, path, pick.value, series)
+          res.kind === 'none' ? ctx.rerender() : applyEdit(ctx, pick, res, commit, false)
+        })
+        const ser = h('select', { id: idOf([...path, 'clearance-series']), 'aria-label': T('f_series'), disabled }, CLEARANCE_SERIES.map((k) => h('option', { value: k, selected: k === series, text: T('series_' + k) })))
+        ser.addEventListener('change', () => {
+          state.holeSeries = ser.value
+          const res = seriesEdit(r, path, series, ser.value)
+          res.kind === 'none' ? ctx.rerender() : applyEdit(ctx, ser, res, commit, false)
+        })
+        fields.push(row(T('f_clear'), pick, ser))
+        if (cur) fields.push(h('p', { class: 'lead', text: T('f_clear_note', { size: cur, series: T('series_' + series), d: clearanceFor(cur, series) }) }))
+      }
     }
     else if (key === 'depth') {
       const through = isThrough(f)

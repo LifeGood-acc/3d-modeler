@@ -103,6 +103,22 @@ try {
   await b.waitFor(`window.__h.state.recipe.features.length === 5`, 5000, 'a sphere is added')
   check(true, 'a plain step (Kugel) is added as before')
 
+  // ----- a hole: a metric size writes only the number into d; a typed number stays, also when the series changes -----
+  await b.click('#f-add')
+  await b.waitFor(`document.querySelectorAll('.menu button').length === 9`, 5000, 'the menu for the hole')
+  await b.ev(`[...document.querySelectorAll('.menu button')].find((x) => /^Bohrung/.test(x.textContent)).click()`)
+  await b.waitFor(`window.__h.state.recipe.features.length === 6`, 5000, 'a hole is added')
+  const hi = await b.ev(`window.__h.state.selected`)
+  await b.waitFor(`document.getElementById('ff-features-${hi}-d-clearance')`, 5000, 'the size picker of the hole')
+  await b.ev(`(() => { const s = document.getElementById('ff-features-${hi}-d-clearance'); s.value = 'M4'; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+  await b.waitFor(`window.__h.state.recipe.features[${hi}].d === 4.5`, 5000, 'M4 medium sets d')
+  check(JSON.stringify(await b.ev(`Object.keys(window.__h.state.recipe.features[${hi}])`)) === JSON.stringify(['type', 'd', 'depth']), 'the size writes only the number into d (the step keeps its keys)')
+  await b.ev(`(() => { const i = document.getElementById('ff-features-${hi}-d'); i.focus(); i.value = '5.1'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+  await b.waitFor(`window.__h.state.recipe.features[${hi}].d === 5.1`, 5000, 'a typed number')
+  await b.ev(`(() => { const s = document.getElementById('ff-features-${hi}-d-clearance-series'); s.value = 'coarse'; s.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+  await sleep(300)
+  check((await b.ev(`window.__h.state.recipe.features[${hi}].d`)) === 5.1 && (await b.ev(`document.getElementById('ff-features-${hi}-d-clearance').value`)) === '', 'a typed number stays when the series changes; the picker shows "frei"')
+
   // ----- take the steps out: the shape comes -----
   await openNotice()
   await b.click('#tab-features')

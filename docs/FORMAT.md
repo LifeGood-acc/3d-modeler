@@ -33,7 +33,7 @@ All steps may have `type` (required), `name` and `part`: steps with the same `pa
 | `sphere` | `d`, `segments` | centred on the origin |
 | `extrude` | `profile`, `h` | along +z |
 | `revolve` | `profile`, `angle` (degrees, default 360) | around z; the profile's x is the radius, y the height |
-| `hole` | `d`, `depth` (`"through"` default, or a number), `z` (height of the face; default the top of the body so far), `counterbore` `{ d, depth }`, `countersink` `{ d, angle }` | always cuts; `at` moves it, `rotate` turns it |
+| `hole` | `d`, `depth` (`"through"` default, or a number), `z` (height of the face; default the top of the body so far), `counterbore` `{ d, depth }`, `countersink` `{ d, angle }` | always cuts; `at` moves it, `rotate` turns it. The editor's size picker only writes a number into `d` (see below); the recipe has no field for it |
 | `fillet` | `radius`, `edges` | precise kernel |
 | `chamfer` | `size`, `edges` | precise kernel |
 | `shell` | `thickness`, `open` (`"top"`, `"bottom"`) | precise kernel; hollows the body and removes the flat face at the top or bottom (the body needs one) |
@@ -49,3 +49,7 @@ Edge rules (`fillet`, `chamfer`): `all`; `outer` (convex edges that are not hole
 ## Limits
 
 1 MiB of text, 24 levels of nesting, 200 features, 2000 pattern instances, 1000 polygon points, a triangle budget of 1.5 million for the tools of one recipe.
+
+## Clearance holes by screw size
+
+In the Features form of a `hole`, **Clearance hole for screw** sets `d` to a metric clearance diameter (M1.6, M2, M3, M4, M5, M6, M8, M10, M12; series fine, medium or coarse, default medium). Only the number is written into `d`; the recipe format is unchanged and keeps no size or series. You can type any number or expression into `d` at any time; it is never replaced unasked (the picker then shows "free"). The values are one table in `editor/src/clearance.js` with the source: "ISO 273 (fein/mittel/grob), Werte nach Albany County Fasteners, Clearance Hole Chart", passed on by ORCA on 8 December 2026. They were **not checked against the text of ISO 273** and the column assignment was not verified against that chart; other tables differ at M12. The page claims no standard.

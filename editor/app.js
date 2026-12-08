@@ -75,6 +75,7 @@ const state = {
   fileName: '',
   baseText: '', // for "Reset"
   tab: prefs.tab || 'params',
+  holeSeries: 'medium', // series of the clearance-hole picker in the Features form (not saved in the recipe)
   look: lookFromPrefs(prefs), // { mesh, edges, grid, overhang, meshOver } of the preview, kept in the preferences
   singleKeys: prefs.singleKeys !== false, // single-character shortcuts (WCAG 2.1.4: can be turned off in the shortcuts dialog)
   get showOverhang() {
