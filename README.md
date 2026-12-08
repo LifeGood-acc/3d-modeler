@@ -16,11 +16,15 @@ In the tab bar’s **+** menu, choose **3D Modeler: Bolt-circle flange**. In **P
 
 ![Six-hole and four-hole flanges with the same outer diameter and bolt circle](docs/images/flange-bolt-count.png)
 
+![A hole step with the size M5 chosen from the clearance-hole picker, the diameter set to 5.5 mm](docs/images/clearance-hole.png)
+
+For a hole, pick a screw size (M1.6 to M12, series fine, medium or coarse) in the **Clearance hole for screw** row below **Diameter**: the matching clearance-hole diameter is written into the step as a plain number you can still change.
+
 [Inspect the enclosure and lid together in the editor](docs/images/enclosure.png). [See the selected enclosure body in dark mode](docs/images/selection-dark.png).
 
 ## Bauteile aus Zahlen erstellen
 
-Erstelle ein Bauteil aus einer `.3dparam`-Rezeptdatei oder starte mit einer Vorlage. Ändere Maße und Arbeitsschritte, prüfe anschließend Abmessungen, Volumen und Hinweise für den 3D-Druck. Exportiere das Ergebnis als 3D-Kopie; das Rezept bleibt erhalten. Diese kleine Ausgabe verwendet ein schnelles Mesh-Verfahren. Verrundungen, Fasen, Aushöhlen und STEP-Export benötigen ein genaueres Verfahren, das hier nicht enthalten ist.
+Erstelle ein Bauteil aus einer `.3dparam`-Rezeptdatei oder starte mit einer Vorlage. Ändere Maße und Arbeitsschritte, prüfe anschließend Abmessungen, Volumen und Hinweise für den 3D-Druck. Für Bohrungen wählst du eine Schraubengröße (M1,6 bis M12) und bekommst den passenden Durchgangsloch-Durchmesser als Zahl in den Arbeitsschritt. Exportiere das Ergebnis als 3D-Kopie; das Rezept bleibt erhalten. Diese kleine Ausgabe verwendet ein schnelles Mesh-Verfahren. Verrundungen, Fasen, Aushöhlen und STEP-Export benötigen ein genaueres Verfahren, das hier nicht enthalten ist.
 
 ## Rights it asks for
 
