@@ -18,6 +18,10 @@ In the tab bar’s **+** menu, choose **3D Modeler: Bolt-circle flange**. In **P
 
 [Inspect the enclosure and lid together in the editor](docs/images/enclosure.png). [See the selected enclosure body in dark mode](docs/images/selection-dark.png).
 
+## Bauteile aus Zahlen erstellen
+
+Erstelle ein Bauteil aus einer `.3dparam`-Rezeptdatei oder starte mit einer Vorlage. Ändere Maße und Arbeitsschritte, prüfe anschließend Abmessungen, Volumen und Hinweise für den 3D-Druck. Exportiere das Ergebnis als 3D-Kopie; das Rezept bleibt erhalten. Diese kleine Ausgabe verwendet ein schnelles Mesh-Verfahren. Verrundungen, Fasen, Aushöhlen und STEP-Export benötigen ein genaueres Verfahren, das hier nicht enthalten ist.
+
 ## Rights it asks for
 
 `execution: "sandboxed-ui"` and **no capabilities**: "Shows its own code in sandboxed panels or editors inside Orca; an editor reads every file it opens."
