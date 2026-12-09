@@ -126,6 +126,7 @@ const de = {
   wall_limit_tip: 'Wände unter dieser Dicke werden als Hinweis gemeldet; sie hängt vom Drucker ab und wird im Rezept gespeichert',
   material: 'Material',
   check_wait: 'Erst die Fehler im Rezept beheben.',
+  e_occ_shell_hint: 'Ein Hohlkörper nach einer Fase oder Rundung, die kleiner als die Wand ist, gelingt oft erst vor ihr.',
   check_noprecise: 'Dieses Rezept braucht den präzisen Kern, der in dieser Fassung nicht enthalten ist. Darum gibt es noch nichts zu prüfen.',
   recipe_lead: 'Das ist die Datei, die auch ein Agent schreiben kann: nur Zahlen und Schritte, kein Programm.',
   recipe_label: 'Rezept als Text',
@@ -457,7 +458,7 @@ const de = {
   e_noprecise_engine: 'Das Rezept verlangt den präzisen Kern („engine“: „precise“), der in dieser Fassung nicht enthalten ist. Lösche „engine“ oder setze es auf „auto“.',
   e_edges: 'Schritt {n}: „edges“ muss eine der Regeln {allowed} sein (oder eine Liste davon).',
   e_shellopen: 'Schritt {n}: „open“ muss eines von {allowed} sein.',
-  e_occ: 'Schritt {n}: Der präzise Rechenkern konnte {type} nicht ausführen (oft ist der Radius zu groß für die Kanten oder die Wand zu dick).',
+  e_occ: 'Schritt {n}: Der präzise Rechenkern konnte {type} nicht ausführen (oft ist der Radius zu groß für die Kanten oder die Wand zu dick; ein Hohlkörper nach einer Fase oder Rundung, die kleiner als die Wand ist, gelingt oft erst vor ihr).',
   e_arity: 'Die Funktion „{name}“ nimmt {lo} bis {hi} Werte, nicht {got}.',
   e_paramunit: 'Parameter {name}: „unit“ muss eines von {allowed} sein.',
   e_polyarea: 'Schritt {n}: Die Punkte von {what} umschließen keine Fläche (alle auf einer Linie oder doppelt).',
@@ -596,6 +597,7 @@ const en = {
   wall_limit_tip: 'Walls thinner than this are reported as a hint; it depends on the printer and is saved in the recipe',
   material: 'Material',
   check_wait: 'Fix the errors in the recipe first.',
+  e_occ_shell_hint: 'A shell after a chamfer or fillet that is smaller than the wall often only works when the shell comes first.',
   check_noprecise: 'This recipe needs the precise kernel, which is not included in this edition, so there is nothing to check yet.',
   recipe_lead: 'This is the file an agent can write too: only numbers and steps, no program.',
   recipe_label: 'Recipe as text',
@@ -901,7 +903,8 @@ export function explain(lang, err) {
   if (!err) return ''
   const code = err.code || ''
   const args = { ...(err.args || {}) }
-  if (lang !== 'de') return String(err.message || code || 'error') // the English message is the English text
+  // the English message is the English text; a failed shell also gets the hint about the order (a smaller chamfer or fillet before it makes OpenCascade's offset fail)
+  if (lang !== 'de') return String(err.message || code || 'error') + (code === 'occ' && args.type === 'shell' ? ' ' + t(lang, 'e_occ_shell_hint') : '')
   if (code === 'param' && args.ecode) {
     const inner = explain(lang, { code: args.ecode, args: args.eargs, message: args.why })
     return t(lang, 'e_param', { name: args.name, why: inner })

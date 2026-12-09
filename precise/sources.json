@@ -1,0 +1,32 @@
+{
+  "comment": "Files the precise edition takes from a full tree (the folder given to dev/make-precise.mjs with --source or PRECISE_SOURCE; version 0.13.0, commit 28d50de). Each is read once, checked by SHA-256 and the same bytes are written. strings.js, contact.js and orca-plugin.json are only READ: the license texts of the OpenCascade part go into editor/src/strings-edition.js of the built folder, the description into its manifest.",
+  "sourceVersion": "0.13.0",
+  "sourceCommit": "28d50de",
+  "files": {
+    "editor/src/kernel-occt.js": "953c4dbf53d3807fd363c153dd4b107c6453dba7206ba85f84a49ed90d72200d",
+    "editor/src/selfcheck.js": "b1e9942aa58b19134e8c6cff0879e16e9e5983b4b1dda5aa3846cbee406fd1bb",
+    "editor/worker-precise.js": "e1fb5fbd9bd2bb5e51e2e1ae48701917f3b2b5eb159d893608269074def039cf",
+    "editor/vendor/occt/replicad_single.js": "53e98f4646966eb6dcef330d73079f858d4fc62eb9771a58da6f9ee9e468f6a4",
+    "editor/vendor/occt/replicad_single.wasm.gz": "2cb7fe8ea0a6e0426a5450040acee47d334d3f60ee027516f1f70cc3bc863c7c",
+    "editor/vendor/replicad/replicad.js": "ffedeeac651bd5ecb1e519a9906174e5d291d6f08f3a4384452716bf7b10e545",
+    "editor/vendor/replicad/casting-BnJHCnOw.js": "4d43e542b6b7022077468ac8fd960bb9ce3591e4b829c1d0fe30f5e8b2005e2a",
+    "editor/vendor/replicad/LICENSE.replicad-MIT.txt": "7a3c098c1cf5d8de05efa0b930e7c8398c221da2a59032b617057fb7f122cf70",
+    "LIZENZEN.md": "9371804dd40ac27f0d2059943b69737002796e324c109223db7c48851a4c63ec",
+    "licenses/LICENSE-LGPL-2.1.txt": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331",
+    "licenses/OCCT-LGPL-EXCEPTION-1.0.txt": "121ba3ff45b104d133fd1bd5072e1b821c20dbcf217c560f437b9e341b11e61d",
+    "licenses/original/replicad_single-1.2.1.js": "465b68c209b416396857fad30a6e33e7f5407907373cfe240c194af6d80c4a1d",
+    "licenses/source/QUELLANGEBOT.md": "741536724ba67720d20a319c1906b124f06291dc3c8346c18c7eef743cb438f7",
+    "licenses/source/SOURCES.md": "db58907100f081b306ba2441a7cf7fed8456ac3652e88965d95145c86c8f9acd",
+    "licenses/source/replicad-opencascadejs-build/custom_build_multi.yml": "bfd9d9ef45b56514b00a3f4c82d927629cd50ad4155697b86217c586b22651e9",
+    "licenses/source/replicad-opencascadejs-build/custom_build_single.yml": "7eb203c951bafefa7942e1d12bb020c743220e642ca3e93d0da47c658c1eb644",
+    "licenses/source/replicad-opencascadejs-build/defaults.yml": "fd352fea684a4ae8b9f95c6c56ba1c0334b9a03b6343f73e8db646c4ae10cc35",
+    "licenses/third-party/LICENSE.flatbush-ISC.txt": "08a9d45b1300baf1925a966bcbec26cf9bd4137883d96b79089cba2c72d872bc",
+    "licenses/third-party/LICENSE.opentype.js-MIT.txt": "a5b87c9bc191e7f9c06b07bd7cbbed3ed846dfdb50e859484b2c245aa1ab2e61",
+    "editor/src/contact.js": "34b0fcb3d5663d8ef635cddea998d443fc6d9d730d66141c2f529e1a646a8460",
+    "editor/src/strings.js": "61abd223b5db7b127c36bc1c311eb39c16d7274762d6a8c54b1f88201d22c5ba",
+    "dev/patch-occt.mjs": "064b1eac1f8a9e1bdd0aab3e98f6ad2b81e4ac8354364a556edf20133c1a718a",
+    "dev/fetch-source.sh": "a60f29e25285d746afa2789e4dbf75ca3f5c7a3640cdd401d3601f834a5b52ce",
+    "editor/templates/rounded-box.3dparam": "6447b7efeeb9d39779cea084670545c02a19e01c2c5b017d971dd0d33120a406",
+    "orca-plugin.json": "4ee5434d5313c2020f7bcc811ff533b6eec5df85519e3ff44186cc5ccec803ad"
+  }
+}

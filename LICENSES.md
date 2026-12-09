@@ -19,6 +19,8 @@ This package does **not** contain OpenCascade, replicad or any other LGPL part: 
 
 The precise kernel of the full edition is OpenCascade (Open CASCADE Technology 8.0.1, LGPL-2.1 with the Open CASCADE exception 1.0) through replicad (MIT). Neither is in this package: no file of them, no license text for them, no source archive, no written offer of source (an offer is only needed when an LGPL library is passed on). The interface marks the steps that need it (fillet, chamfer, shell) and STEP export as "needs the precise kernel (not included in this edition)".
 
+The folder `precise/` and the script `dev/make-precise.mjs` are build material for a separate edition with its own plugin id. They hold no file and no code of OpenCascade or replicad (only file names, SHA-256 checksums and a small loader for a tree that has them); this plugin never loads or runs them, and they are not a part of its function. A release of this small edition should leave them out; until a way to leave files out of a package is known, they are named here.
+
 `package-lock.json` lists the tooling that manifold-3d's npm package brings for its own tools (among it optional, platform-specific image libraries, some of them LGPL); none of it is installed into, copied into or shipped with the plugin (`docs/VENDORED.md` names the seven files that are).
 
 A later version may ship the precise kernel again; it would then carry its own license texts, a replaceable library file and an offer of its source. Nothing is promised here.
