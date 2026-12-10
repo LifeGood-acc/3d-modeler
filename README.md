@@ -6,7 +6,7 @@ Build solid parts from numbers. A **recipe** (a small `.3dparam` JSON file: para
 3D printing and **export as a copy** (3MF, STL, GLB, OBJ, PLY). Change a number and the shape follows at once. An agent can write the recipe file; the
 editor takes the change over. Runs fully offline.
 
-**This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need a precise kernel that is **not included**: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
+**This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need the precise kernel, which is not in this package: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They are in the separate plugin [3D Modeler Precise](https://github.com/LifeGood-acc/3d-modeler-precise). Here they stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). **Install only one of the two plugins:** both open `.3dparam` files. Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
 
 ![Four-hole bolt-circle flange beside its editable parameters in 3D Modeler](docs/images/cover.png)
 
@@ -80,9 +80,9 @@ Z is up (the print convention); GLB copies are turned to Y up. The full field li
 [See how the editor marks steps that require the precise kernel](docs/images/notice-light.png).
 
 - **Mesh kernel** (manifold-3d, 0.5 MB, a few milliseconds): booleans, extrusions, patterns, holes. Circles are 48-sided polygons (`segments` 8 to 256). The result is always a closed mesh.
-- **What is not included:** the precise kernel (OpenCascade through replicad), which gives exact circles, fillet and chamfer on chosen edges, hollowing and STEP export. In the interface the steps **Fillet**, **Chamfer** and **Shell** stay in the "+ Feature" list, marked *needs the precise kernel (not included in this edition)*, with the same words as the name that keyboard and screen-reader users hear; choosing one says why it cannot be added. In the Export dialog **STEP** is listed the same way and "Make copy" stays off while it is chosen.
+- **What is not in this package:** the precise kernel (OpenCascade through replicad), which gives exact circles, fillet and chamfer on chosen edges, hollowing and STEP export. In the interface the steps **Fillet**, **Chamfer** and **Shell** stay in the "+ Feature" list, marked *needs the precise kernel (not included in this edition)*, with the same words as the name that keyboard and screen-reader users hear; choosing one says why it cannot be added. In the Export dialog **STEP** is listed the same way and "Make copy" stays off while it is chosen.
 - **A recipe that needs it** (a `fillet`, `chamfer` or `shell` step, also together with `"engine": "mesh"`, or `"engine": "precise"`) opens normally: its steps are listed and its numbers can be edited, but no shape is calculated, and a notice names the step and says the precise kernel is not in this edition. Nothing is exported from such a recipe, so no part without its rounding is ever made by mistake. Take the step out (or set `"engine"` to `"auto"`) to see the rest. On the command line the same recipe is reported as an error with exit code 1. `examples/soap-dish.3dparam` is such a recipe.
-- **Later:** a later version may bring the precise kernel along. It would be LGPL-2.1 (OpenCascade) and would come with its source and license texts. Nothing is promised here.
+- **3D Modeler Precise:** the separate plugin [3D Modeler Precise](https://github.com/LifeGood-acc/3d-modeler-precise) (plugin id `3d-modeler-precise`) has the precise kernel (OpenCascade, LGPL-2.1, with its source and license texts) and builds the same recipes with fillet, chamfer, shell and STEP export. **Install only one of the two:** both open `.3dparam` files, so with both installed Orca offers two editors for the same file. This package stays free of any LGPL part.
 
 ![Use the Check tab below the pipe clamp to inspect its dimensions in a narrow window](docs/images/narrow-dark.png)
 
@@ -114,7 +114,7 @@ Once it is listed in the directory: in Orca open **Settings → Plugins**, find 
 
 The plugin's own code is MIT ([LICENSE](LICENSE)). The package bundles **manifold-3d 3.5.5 (Apache-2.0)** and **three.js 0.187.0 (MIT)** as separate files. The WebAssembly module of manifold-3d contains further parts (Clipper2, the Emscripten runtime and C/C++ libraries); `LICENSES.md` lists them and says what is not proven. There is **no LGPL part in this package**: OpenCascade, replicad and everything that belongs to them are not included. One page: [LICENSES.md](LICENSES.md); texts, origin and checksums: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/VENDORED.md](docs/VENDORED.md) (every vendored file with its SHA-256).
 
-A later version may ship the precise kernel again. OpenCascade is licensed under the LGPL-2.1 with the Open CASCADE exception 1.0; such a version would carry that license, a replaceable file and an offer of its source. Nothing is promised here.
+The precise kernel is in the separate plugin [3D Modeler Precise](https://github.com/LifeGood-acc/3d-modeler-precise). OpenCascade is licensed under the LGPL-2.1 with the Open CASCADE exception 1.0; that plugin carries that license, a replaceable file and an offer of its source.
 
 This is not legal advice; the duties come from the license texts.
 

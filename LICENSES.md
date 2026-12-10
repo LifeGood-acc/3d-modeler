@@ -6,7 +6,7 @@ This package does **not** contain OpenCascade, replicad or any other LGPL part: 
 
 | Component | Version | License | Where in the plugin | Replaceable? |
 | --- | --- | --- | --- | --- |
-| 3D Modeler (own code) | 0.14.0 | MIT (`LICENSE`) | `editor/`, `tools/`, `docs/`, `test/` | – |
+| 3D Modeler (own code) | 0.14.1 | MIT (`LICENSE`) | `editor/`, `tools/`, `docs/`, `test/` | – |
 | **manifold-3d** (mesh kernel: Boolean operations, extrusion) | 3.5.5 | **Apache-2.0** | `editor/vendor/manifold.js`, `manifold.wasm` | yes, two files |
 | three.js (the view) | 0.187.0 | MIT | `editor/vendor/three.*.js`, `editor/vendor/addons/` | yes |
 | Shared helper code of the 3D Model Viewer and STEP Viewer 3D plugins (copies) | see `editor/shared/SHARED.sha256` | MIT (this project's own code) | `editor/shared/` | – |
@@ -21,7 +21,7 @@ The precise kernel of the full edition is OpenCascade (Open CASCADE Technology 8
 
 `package-lock.json` lists the tooling that manifold-3d's npm package brings for its own tools (among it optional, platform-specific image libraries, some of them LGPL); none of it is installed into, copied into or shipped with the plugin (`docs/VENDORED.md` names the seven files that are).
 
-A later version may ship the precise kernel again; it would then carry its own license texts, a replaceable library file and an offer of its source. Nothing is promised here.
+The precise kernel is in the separate plugin 3D Modeler Precise (https://github.com/LifeGood-acc/3d-modeler-precise), with its own license texts, a replaceable library file and an offer of its source. Install only one of the two plugins: both open `.3dparam` files.
 
 ## Duties when the plugin is passed on (checklist)
 

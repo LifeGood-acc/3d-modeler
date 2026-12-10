@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.14.1
 
+Release notes: `RELEASE-NOTES-0.14.1.md`.
+
+- **Points to 3D Modeler Precise:** the description, the README (sections at the top and "Small edition"), `LICENSES.md`, `THIRD_PARTY_NOTICES.md` and `docs/AGENT-GUIDE.md` link the separate plugin 3D Modeler Precise (https://github.com/LifeGood-acc/3d-modeler-precise), which has fillet, chamfer, shell and STEP export. The sentences saying that a later version may bring the precise kernel are gone.
+- **Install only one of the two:** both plugins open `.3dparam` files; the description and the README say so.
+- **Shorter description** in the catalog (246 characters instead of 552).
+- The interface is unchanged: Fillet, Chamfer, Shell and STEP stay marked "needs the precise kernel (not included in this edition)". Nothing in this package is LGPL.
 - Public texts are English only: the German introduction of the README (*Bauteile aus Zahlen erstellen*) is removed, and the German source note in `editor/src/clearance.js` and `docs/FORMAT.md` is in English now. `dev/english-check.mjs` (run by `dev/privacy-check.sh` and `test/english-text.test.mjs`) finds German sentences in the README, the changelog, the docs, the manifest and the comments of the shipped code; the German interface itself is unchanged.
 - Developer tools only: the privacy check (`dev/privacy-check.sh`) lets branch names under the publisher's name through only in Git metadata (real ref names, and the merge lines of real merge commits with more than one parent), no longer in file contents, diffs, other lines of a commit message or a "Merge …" line of a commit that is not a merge; `test/privacy-rule.test.mjs` has counter-probes for this. No change for users.
 

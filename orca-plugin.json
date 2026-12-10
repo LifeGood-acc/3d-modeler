@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "3d-modeler",
   "name": "3D Modeler",
-  "version": "0.14.0",
-  "description": "Build solid parts from numbers. A recipe file (.3dparam: parameters and steps as plain JSON) becomes a closed 3D model you can see, measure, check for 3D printing and export as a copy (3MF, STL, GLB, OBJ, PLY). Change a number and the shape follows at once; an agent can write the recipe file and the editor takes it over. This small edition uses the fast mesh kernel only: fillets, chamfers, hollow bodies and STEP export need a precise kernel that is not included, and the interface marks them as such. Runs fully offline and asks for no permissions.",
+  "version": "0.14.1",
+  "description": "Build solid parts from numbers: a .3dparam recipe becomes a closed 3D model to check and export. Mesh kernel only; fillets, chamfers, shells and STEP are in https://github.com/LifeGood-acc/3d-modeler-precise. Install only one: both open .3dparam.",
   "license": "MIT AND Apache-2.0",
   "icon": "editor/icon.png",
   "cover": {

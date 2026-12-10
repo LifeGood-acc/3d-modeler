@@ -14,7 +14,7 @@ these parts are normally contained in such a build, they are not itemised in the
 
 ## What is not in this package
 
-OpenCascade (Open CASCADE Technology, LGPL-2.1 with the Open CASCADE exception 1.0) and replicad (MIT) belong to the precise kernel of the full edition and are **not** part of this package: no file of them, no license text for them, no source archive. The steps that need that kernel (fillet, chamfer, shell) and STEP export are marked in the interface as "needs the precise kernel (not included in this edition)". A later version may ship the precise kernel again; it would then carry its license texts, a replaceable library file and an offer of its source. Nothing is promised here.
+OpenCascade (Open CASCADE Technology, LGPL-2.1 with the Open CASCADE exception 1.0) and replicad (MIT) belong to the precise kernel of the full edition and are **not** part of this package: no file of them, no license text for them, no source archive. The steps that need that kernel (fillet, chamfer, shell) and STEP export are marked in the interface as "needs the precise kernel (not included in this edition)". The precise kernel is in the separate plugin 3D Modeler Precise (https://github.com/LifeGood-acc/3d-modeler-precise), with its license texts, a replaceable library file and an offer of its source.
 
 ## three.js (MIT)
 

@@ -62,15 +62,18 @@ test('every vendored file is exactly what dev/vendor.json says (SHA-256), no fil
   assert.deepEqual(files.filter((f) => f.startsWith('editor/vendor/') && !listed.has(f)), [], 'every file in editor/vendor is listed in dev/vendor.json')
   assert.equal(readFileSync(url('editor/vendor/manifold.wasm')).subarray(0, 4).toString('latin1'), '\0asm', 'manifold.wasm is a WebAssembly file as it is')
 })
-test('the written texts say what the package holds: not included, nothing LGPL, a later version promises nothing; the texts are English and carry no e-mail address', () => {
+test('the written texts say what the package holds: not included, nothing LGPL, the precise kernel is in the separate plugin 3D Modeler Precise (linked); the texts are English and carry no e-mail address', () => {
   const readme = read('README.md')
   const notices = read('THIRD_PARTY_NOTICES.md')
   for (const [name, text] of [['README.md', readme], ['LICENSES.md', liz], ['THIRD_PARTY_NOTICES.md', notices]]) {
     assert.ok(/not included|not part of this package|not in this package/i.test(text), `${name} says the precise kernel is not included`)
     assert.ok(!EMAIL.test(text.replace(/noreply@invalid\.example/g, '')), `${name} has no e-mail address`)
-    assert.ok(/nothing is promised/i.test(text), `${name} promises nothing about a later version`)
+    assert.ok(text.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), `${name} links the separate plugin 3D Modeler Precise`)
+    assert.ok(!/later version may|nothing is promised/i.test(text), `${name} no longer says the precise kernel may come later (it is published as 3D Modeler Precise)`)
   }
   assert.ok(/no LGPL part in this package/i.test(readme))
+  assert.ok(/install only one of the two/i.test(readme) && /both open `\.3dparam`/.test(readme), 'the README says to install only one of the two plugins, because both open .3dparam')
+  assert.ok(/Install only one/.test(manifest.description) && manifest.description.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), 'the manifest description links the precise edition and says to install only one')
   for (const f of ['LICENSES.md', 'THIRD_PARTY_NOTICES.md', 'docs/VENDORED.md']) {
     const german = /\b(und|nicht|wird|dass|oder|eine)\b|[äöüß]/i
     const hit = read(f).split('\n').find((l) => german.test(l.replace(/`[^`]*`/g, '')))
@@ -104,4 +107,9 @@ test('no public file carries a private e-mail address, a personal name or a loca
     }
   }
   assert.deepEqual(hits, [])
+})
+
+test('the manifest description is short: 200 to 250 characters, English (item 1196)', () => {
+  const n = manifest.description.length
+  assert.ok(n >= 200 && n <= 250, `the description has ${n} characters`)
 })
