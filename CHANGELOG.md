@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+Release notes (short):
+
+- **Clearance hole for screw:** in the Features form of a hole, pick a metric screw size (M1.6, M2, M3, M4, M5, M6, M8, M10, M12) and a series (fine, medium or coarse, default medium); the picker writes only the matching diameter into `d`. The recipe format is unchanged, `d` can still be any number or expression and is never replaced unasked (the picker then shows "free"). The values come from one table in `editor/src/clearance.js`; they were not checked against the text of ISO 273, and the plugin claims no standard (`docs/FORMAT.md`).
+- **README:** a short German introduction; a new screenshot of the clearance-hole picker and a refreshed Features screenshot.
+- **Still the small edition:** the fast mesh kernel only, nothing in this package is LGPL. Fillet, Chamfer, Shell and STEP export stay marked "needs the precise kernel (not included in this edition)".
+- **Precise edition (separate, not in this package, not published):** a Precise edition with the OpenCascade kernel is prepared as a separate plugin (`3d-modeler-precise`, built by `dev/make-precise.mjs` on a separate work branch). It is not part of 0.14.0 and is not published; whether and when it is released is decided separately (licence questions of the LGPL kernel are open).
+- Permissions unchanged: `sandboxed-ui`, no capabilities, no network, no `eval`.
+
 ## 0.13.2
 
 - Use emerald accents for controls, keyboard focus, and the selected part in both themes.
