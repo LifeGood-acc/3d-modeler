@@ -71,6 +71,10 @@ test('the written texts say what the package holds: not included, nothing LGPL, 
     assert.ok(text.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), `${name} links the separate plugin 3D Modeler Precise`)
     assert.ok(!/later version may|nothing is promised/i.test(text), `${name} no longer says the precise kernel may come later (it is published as 3D Modeler Precise)`)
   }
+  // review 1196 (P3-1, P3-2): the agent guide links the precise edition too, as CHANGELOG 0.14.1 says, and no text names it by the old word "full edition"
+  const guide = read('docs/AGENT-GUIDE.md')
+  assert.ok(guide.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), 'docs/AGENT-GUIDE.md links the separate plugin 3D Modeler Precise')
+  for (const [name, text] of [['README.md', readme], ['LICENSES.md', liz], ['THIRD_PARTY_NOTICES.md', notices], ['docs/AGENT-GUIDE.md', guide]]) assert.ok(!/full edition/i.test(text), `${name} says 3D Modeler Precise, not "full edition"`)
   assert.ok(/no LGPL part in this package/i.test(readme))
   assert.ok(/install only one of the two/i.test(readme) && /both open `\.3dparam`/.test(readme), 'the README says to install only one of the two plugins, because both open .3dparam')
   assert.ok(/Install only one/.test(manifest.description) && manifest.description.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), 'the manifest description links the precise edition and says to install only one')

@@ -17,7 +17,7 @@ This package does **not** contain OpenCascade, replicad or any other LGPL part: 
 
 ## What is not in this package
 
-The precise kernel of the full edition is OpenCascade (Open CASCADE Technology 8.0.1, LGPL-2.1 with the Open CASCADE exception 1.0) through replicad (MIT). Neither is in this package: no file of them, no license text for them, no source archive, no written offer of source (an offer is only needed when an LGPL library is passed on). The interface marks the steps that need it (fillet, chamfer, shell) and STEP export as "needs the precise kernel (not included in this edition)".
+The precise kernel of 3D Modeler Precise is OpenCascade (Open CASCADE Technology 8.0.1, LGPL-2.1 with the Open CASCADE exception 1.0) through replicad (MIT). Neither is in this package: no file of them, no license text for them, no source archive, no written offer of source (an offer is only needed when an LGPL library is passed on). The interface marks the steps that need it (fillet, chamfer, shell) and STEP export as "needs the precise kernel (not included in this edition)".
 
 `package-lock.json` lists the tooling that manifold-3d's npm package brings for its own tools (among it optional, platform-specific image libraries, some of them LGPL); none of it is installed into, copied into or shipped with the plugin (`docs/VENDORED.md` names the seven files that are).
 
