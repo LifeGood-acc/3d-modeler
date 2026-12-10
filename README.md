@@ -22,10 +22,6 @@ For a hole, pick a screw size (M1.6 to M12, series fine, medium or coarse) in th
 
 [Inspect the enclosure and lid together in the editor](docs/images/enclosure.png). [See the selected enclosure body in dark mode](docs/images/selection-dark.png).
 
-## Bauteile aus Zahlen erstellen
-
-Erstelle ein Bauteil aus einer `.3dparam`-Rezeptdatei oder starte mit einer Vorlage. Ändere Maße und Arbeitsschritte, prüfe anschließend Abmessungen, Volumen und Hinweise für den 3D-Druck. Für Bohrungen wählst du eine Schraubengröße (M1,6 bis M12) und bekommst den passenden Durchgangsloch-Durchmesser als Zahl in den Arbeitsschritt. Exportiere das Ergebnis als 3D-Kopie; das Rezept bleibt erhalten. Diese kleine Ausgabe verwendet ein schnelles Mesh-Verfahren. Verrundungen, Fasen, Aushöhlen und STEP-Export benötigen ein genaueres Verfahren, das hier nicht enthalten ist.
-
 ## Rights it asks for
 
 `execution: "sandboxed-ui"` and **no capabilities**: "Shows its own code in sandboxed panels or editors inside Orca; an editor reads every file it opens."

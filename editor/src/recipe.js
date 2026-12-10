@@ -68,7 +68,7 @@ const fail = (message, where = {}) => {
   throw new RecipeError(message, where)
 }
 
-/** A parameter label: text, or one text per language ({ "en": "Length", "de": "Länge" }). */
+/** A parameter label: text, or one text per language (`{ "en": "Length", "de": "Länge" }`, the "de" text is the German interface). */
 export const validLabel = (l) =>
   (typeof l === 'string' && l.length <= 80) ||
   (isObj(l) && Object.keys(l).length <= 8 && Object.entries(l).every(([k, v]) => /^[a-z]{2}$/.test(k) && typeof v === 'string' && v.length <= 80))

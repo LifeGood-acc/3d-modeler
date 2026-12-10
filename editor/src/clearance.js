@@ -1,9 +1,9 @@
 // Metric clearance holes: the one table the Features form and the regression tests read, and the edits that write a table value into the step.
 //
 // Source of the numbers (ONE table, nowhere else in the code):
-// ISO 273 (fein/mittel/grob), Werte nach Albany County Fasteners, Clearance Hole Chart, https://www.albanycountyfasteners.com/media/6b/b8/g0/1764944339/clearance-hole-chart.pdf, übermittelt von ORCA 08.12.2026
+// ISO 273 (fine/medium/coarse), values from Albany County Fasteners, Clearance Hole Chart, https://www.albanycountyfasteners.com/media/6b/b8/g0/1764944339/clearance-hole-chart.pdf, passed on by ORCA on 8 December 2026
 // NOT checked against the text of the standard: ORCA did not see ISO 273 itself and did not verify the column assignment against the PDF; other tables
-// differ at M12. The page therefore makes no claim of the standard ("Durchgangsloch für M4, mittel"). Larger sizes are not in the table (ask first).
+// differ at M12. The page therefore makes no claim of the standard (the note reads *Clearance hole for M4, medium*, in the German interface *Durchgangsloch für M4, mittel*). Larger sizes are not in the table (ask first).
 import { setAtPath } from './features.js'
 import { valueAt } from './form-logic.js'
 

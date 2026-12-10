@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Public texts are English only: the German introduction of the README (*Bauteile aus Zahlen erstellen*) is removed, and the German source note in `editor/src/clearance.js` and `docs/FORMAT.md` is in English now. `dev/english-check.mjs` (run by `dev/privacy-check.sh` and `test/english-text.test.mjs`) finds German sentences in the README, the changelog, the docs, the manifest and the comments of the shipped code; the German interface itself is unchanged.
 - Developer tools only: the privacy check (`dev/privacy-check.sh`) lets branch names under the publisher's name through only in Git metadata (real ref names, and the merge lines of real merge commits with more than one parent), no longer in file contents, diffs, other lines of a commit message or a "Merge …" line of a commit that is not a merge; `test/privacy-rule.test.mjs` has counter-probes for this. No change for users.
 
 ## 0.14.0
