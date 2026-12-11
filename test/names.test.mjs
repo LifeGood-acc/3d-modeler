@@ -10,12 +10,12 @@ const manifest = JSON.parse(readFileSync(new URL('../orca-plugin.json', import.m
 const SIBLINGS = {
   "3D Modeler Precise": {
     "newFiles": [
-      "3D Modeler: Plate with holes",
-      "3D Modeler: Angle bracket",
-      "3D Modeler: Enclosure with lid",
-      "3D Modeler: Spacer",
-      "3D Modeler: Gear blank",
-      "3D Modeler: Bolt-circle flange",
+      "3D Modeler Precise: Plate with holes",
+      "3D Modeler Precise: Angle bracket",
+      "3D Modeler Precise: Enclosure with lid",
+      "3D Modeler Precise: Spacer",
+      "3D Modeler Precise: Gear blank",
+      "3D Modeler Precise: Bolt-circle flange",
       "3D Modeler Precise: Rounded box"
     ],
     "editors": [
