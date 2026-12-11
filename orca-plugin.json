@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "3d-modeler",
   "name": "3D Modeler",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "description": "Build solid parts from numbers: a .3dparam recipe becomes a closed 3D model to check and export. Mesh kernel only; fillets, chamfers, shells and STEP are in https://github.com/LifeGood-acc/3d-modeler-precise. Install only one: both open .3dparam.",
   "license": "MIT AND Apache-2.0",
   "icon": "editor/icon.png",

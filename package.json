@@ -1,6 +1,6 @@
 {
   "name": "3d-modeler",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "private": true,
   "description": "Build and test tooling for the small edition of the 3D Modeler plugin for Orca. The plugin itself needs no build step to run; npm is only used to fetch the third-party files in editor/vendor.",
   "license": "MIT AND Apache-2.0",

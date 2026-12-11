@@ -8,7 +8,7 @@ editor takes the change over. Runs fully offline.
 
 **This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need the precise kernel, which is not in this package: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They are in the separate plugin [3D Modeler Precise](https://github.com/LifeGood-acc/3d-modeler-precise). Here they stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). **Install only one of the two plugins:** both open `.3dparam` files. Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
 
-![Four-hole bolt-circle flange beside its editable parameters in 3D Modeler](docs/images/cover.png)
+![3D Modeler: a pipe clamp built from five parameters in five steps, with dimensions in the view and the 3D-printing check on the right](docs/images/cover.png)
 
 ### Try a bolt-circle flange
 
