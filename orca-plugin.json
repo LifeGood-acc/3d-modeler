@@ -9,7 +9,7 @@
   "icon": "editor/icon.png",
   "cover": {
     "path": "docs/images/cover.png",
-    "alt": "The Parameters tab shows Bolt count set to four beside the updated counterbored flange."
+    "alt": "3D Modeler: a pipe clamp built from five parameters in five steps, with dimensions in the view and the 3D-printing check on the right"
   },
   "screenshots": [
     {
