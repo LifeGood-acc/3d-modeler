@@ -21,7 +21,7 @@ The precise kernel of 3D Modeler Precise is OpenCascade (Open CASCADE Technology
 
 `package-lock.json` lists the tooling that manifold-3d's npm package brings for its own tools (among it optional, platform-specific image libraries, some of them LGPL); none of it is installed into, copied into or shipped with the plugin (`docs/VENDORED.md` names the seven files that are).
 
-The precise kernel is in the separate plugin 3D Modeler Precise (https://github.com/LifeGood-acc/3d-modeler-precise), with its own license texts, a replaceable library file and an offer of its source. Install only one of the two plugins: both open `.3dparam` files.
+The precise kernel is in the separate plugin 3D Modeler Precise (https://github.com/LifeGood-acc/3d-modeler-precise), with its own license texts, a replaceable library file and an offer of its source. Both plugins can be installed together; both open `.3dparam` files (see the README).
 
 ## Duties when the plugin is passed on (checklist)
 

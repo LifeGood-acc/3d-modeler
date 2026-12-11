@@ -4,7 +4,7 @@
   "id": "3d-modeler",
   "name": "3D Modeler",
   "version": "0.14.2",
-  "description": "Build solid parts from numbers: a .3dparam recipe becomes a closed 3D model to check and export. Mesh kernel only; fillets, chamfers, shells and STEP are in https://github.com/LifeGood-acc/3d-modeler-precise. Install only one: both open .3dparam.",
+  "description": "Solid parts from numbers: a .3dparam recipe becomes a closed 3D model to check and export. Mesh kernel only. Can be installed with 3D Modeler Precise, recommended for fillets, chamfers, shells, STEP: github.com/LifeGood-acc/3d-modeler-precise",
   "license": "MIT AND Apache-2.0",
   "icon": "editor/icon.png",
   "cover": {
@@ -80,37 +80,37 @@
     "newFiles": [
       {
         "id": "plate",
-        "title": "3D Modeler: Plate with holes",
+        "title": "3D Modeler (small): Plate with holes",
         "extension": ".3dparam",
         "template": "editor/templates/plate.3dparam"
       },
       {
         "id": "angle",
-        "title": "3D Modeler: Angle bracket",
+        "title": "3D Modeler (small): Angle bracket",
         "extension": ".3dparam",
         "template": "editor/templates/angle.3dparam"
       },
       {
         "id": "enclosure",
-        "title": "3D Modeler: Enclosure with lid",
+        "title": "3D Modeler (small): Enclosure with lid",
         "extension": ".3dparam",
         "template": "editor/templates/enclosure.3dparam"
       },
       {
         "id": "spacer",
-        "title": "3D Modeler: Spacer",
+        "title": "3D Modeler (small): Spacer",
         "extension": ".3dparam",
         "template": "editor/templates/spacer.3dparam"
       },
       {
         "id": "gear",
-        "title": "3D Modeler: Gear blank",
+        "title": "3D Modeler (small): Gear blank",
         "extension": ".3dparam",
         "template": "editor/templates/gear-blank.3dparam"
       },
       {
         "id": "flange",
-        "title": "3D Modeler: Bolt-circle flange",
+        "title": "3D Modeler (small): Bolt-circle flange",
         "extension": ".3dparam",
         "template": "editor/templates/flange.3dparam"
       }

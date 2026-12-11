@@ -76,8 +76,8 @@ test('the written texts say what the package holds: not included, nothing LGPL, 
   assert.ok(guide.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), 'docs/AGENT-GUIDE.md links the separate plugin 3D Modeler Precise')
   for (const [name, text] of [['README.md', readme], ['LICENSES.md', liz], ['THIRD_PARTY_NOTICES.md', notices], ['docs/AGENT-GUIDE.md', guide]]) assert.ok(!/full edition/i.test(text), `${name} says 3D Modeler Precise, not "full edition"`)
   assert.ok(/no LGPL part in this package/i.test(readme))
-  assert.ok(/install only one of the two/i.test(readme) && /both open `\.3dparam`/.test(readme), 'the README says to install only one of the two plugins, because both open .3dparam')
-  assert.ok(/Install only one/.test(manifest.description) && manifest.description.includes('https://github.com/LifeGood-acc/3d-modeler-precise'), 'the manifest description links the precise edition and says to install only one')
+  assert.ok(/both plugins can be installed together/i.test(readme) && /both open `\.3dparam`/.test(readme), 'the README says both plugins can be installed together, and that both open .3dparam')
+  assert.ok(/Can be installed with 3D Modeler Precise, recommended for fillets, chamfers, shells/.test(manifest.description) && manifest.description.includes('github.com/LifeGood-acc/3d-modeler-precise') && !/only one|not both/i.test(manifest.description), 'the manifest description links the precise edition and says both can be installed')
   for (const f of ['LICENSES.md', 'THIRD_PARTY_NOTICES.md', 'docs/VENDORED.md']) {
     const german = /\b(und|nicht|wird|dass|oder|eine)\b|[äöüß]/i
     const hit = read(f).split('\n').find((l) => german.test(l.replace(/`[^`]*`/g, '')))
