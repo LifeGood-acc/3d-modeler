@@ -12,3 +12,5 @@ A small release: labelled examples, the shared page code brought up to date, and
 ## Permissions
 
 `sandboxed-ui`, no capabilities, no network, no `eval`.
+
+> Correction: the statement here that binary copies open in a tab up to 64 MiB is wrong; it was corrected in 0.14.4: a tab opens a copy only up to 50 MiB, whatever the format.
