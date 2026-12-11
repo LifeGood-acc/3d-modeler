@@ -6,7 +6,7 @@ This package does **not** contain OpenCascade, replicad or any other LGPL part: 
 
 | Component | Version | License | Where in the plugin | Replaceable? |
 | --- | --- | --- | --- | --- |
-| 3D Modeler (own code) | 0.14.3 | MIT (`LICENSE`) | `editor/`, `tools/`, `docs/`, `test/` | – |
+| 3D Modeler (own code) | 0.14.4 | MIT (`LICENSE`) | `editor/`, `tools/`, `docs/`, `test/` | – |
 | **manifold-3d** (mesh kernel: Boolean operations, extrusion) | 3.5.5 | **Apache-2.0** | `editor/vendor/manifold.js`, `manifold.wasm` | yes, two files |
 | three.js (the view) | 0.187.0 | MIT | `editor/vendor/three.*.js`, `editor/vendor/addons/` | yes |
 | Shared helper code of the 3D Model Viewer and STEP Viewer 3D plugins (copies) | see `editor/shared/SHARED.sha256` | MIT (this project's own code) | `editor/shared/` | – |
