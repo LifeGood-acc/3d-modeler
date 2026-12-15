@@ -13,16 +13,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const P = 'Life' + 'Good'
 const AT = '@'
 const MAIL = '278775939+' + P + '-acc' + AT + 'users.noreply.github.com'
+const DISPLAY = P + '.acc'
+const SERVICE_MAIL = 'noreply' + AT + 'github.com'
 const OTHER = 'Man' + 'uel'
 
-function check ({ name = P, mail = MAIL, message = 'Add a file', text = 'hello\n', branch = P + '/feature', merge = false, mergeMessage = null, words = true }) {
+function check ({ name = P, mail = MAIL, committerName = name, committerMail = mail, message = 'Add a file', text = 'hello\n', branch = P + '/feature', merge = false, mergeMessage = null, words = true }) {
   const dir = mkdtempSync(join(tmpdir(), 'privacy-rule-'))
   try {
     mkdirSync(join(dir, 'dev'))
     copyFileSync(join(root, 'dev/privacy-check.sh'), join(dir, 'dev/privacy-check.sh'))
     writeFileSync(join(dir, '.gitignore'), 'dev/privacy-words.local\n')
     if (words) writeFileSync(join(dir, 'dev/privacy-words.local'), [OTHER, P.toLowerCase()].join('\n') + '\n')
-    const env = { ...process.env, GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: mail, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: mail, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' }
+    const env = { ...process.env, GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: mail, GIT_COMMITTER_NAME: committerName, GIT_COMMITTER_EMAIL: committerMail, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' }
     const git = (...a) => execFileSync('git', ['-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main', ...a], { cwd: dir, env, stdio: 'pipe' })
     git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'Start')
     git('switch', '-qc', branch); writeFileSync(join(dir, 'a.txt'), text); git('add', '-A'); git('commit', '-qm', message)
@@ -35,6 +37,26 @@ function check ({ name = P, mail = MAIL, message = 'Add a file', text = 'hello\n
 test('the publishing identity, a branch under its name and a merge message naming such branches pass', () => {
   const r = check({ merge: true })
   assert.equal(r.code, 0, r.out)
+})
+
+test('exact public author display name and GitHub service committer are allowed only in their respective roles', () => {
+  const valid = { name: DISPLAY, mail: MAIL, committerName: 'GitHub', committerMail: SERVICE_MAIL }
+  const r = check(valid)
+  assert.equal(r.code, 0, r.out)
+  for (const change of [
+    { name: DISPLAY + ' Extra' }, { mail: 'other' + AT + 'users.noreply.github.com' },
+    { committerName: 'GitHub Extra' }, { committerMail: 'other' + AT + 'github.com' },
+    { name: 'GitHub', mail: SERVICE_MAIL }, { committerName: DISPLAY, committerMail: MAIL }
+  ]) assert.equal(check({ ...valid, ...change }).code, 1)
+})
+
+test('an exact public identity line in file or message text does not receive the metadata exemption', () => {
+  for (const identity of [P, DISPLAY]) {
+    const line = identity + ' <' + MAIL + '>'
+    assert.equal(check({ text: line + '\n' }).code, 1)
+    assert.equal(check({ message: line }).code, 1)
+    assert.equal(check({ merge: true, mergeMessage: 'Merge feature\n\n' + line }).code, 1)
+  }
 })
 
 test('another person with the publishing address, or the publishing name with another address, is a finding', () => {

@@ -16,7 +16,7 @@ import { diffRecipes, describeItems } from './src/diff.js'
 import { overhangs } from './src/overhang.js'
 import { prefsFromStore } from './src/prefs.js'
 import { lookFromPrefs, lookToPrefs, surfaceKeys, nextLook, lookMenuItems, LOOK_DEFAULTS } from './src/look.js'
-import { plainKey, commandKey, VIEW_OF } from './src/keys.js'
+import { plainKey, commandKey, VIEW_OF, tabIndexForKey } from './src/keys.js'
 import { TEMPLATES } from './src/templates.js'
 import { createWorkerClient } from './src/worker-client.js'
 import { exportName } from './src/exports.js'
@@ -1002,10 +1002,10 @@ for (const b of document.querySelectorAll('#tabs [role=tab]')) {
   b.addEventListener('keydown', (e) => {
     const tabs = [...document.querySelectorAll('#tabs [role=tab]')]
     const i = tabs.indexOf(b)
-    const go = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1
-    if (go < 0) return
+    const go = tabIndexForKey(e.key, i, tabs.length)
+    if (go === null) return
     e.preventDefault()
-    setTab(tabs[(go + tabs.length) % tabs.length].dataset.tab, true)
+    setTab(tabs[go].dataset.tab, true)
   })
 }
 $('file-input').addEventListener('change', async (e) => {

@@ -28,8 +28,13 @@ if [ ! -f dev/privacy-words.local ]; then
 fi
 
 # the publisher account name is meant to be public, and Emscripten's virtual home is a fixed string of the OpenCascade glue: take both out before the search
-# The one publishing identity (owner's decision, 10.12.2026) is public too: exactly this author line.
-strip_public() { sed -e 's#/home/web_user#EMSCRIPTEN_HOME#g' -e 's/L[i]feGood <278775939+L[i]feGood-acc@users\.noreply\.github\.com>/PUBLISHER_IDENTITY/g' -e 's/L[i]feGood-acc/PUBLISHER/g' -e 's/l[i]fegood-acc/PUBLISHER/g'; }
+# Exact public Git identities are allowed only as complete author or committer metadata lines.
+# The historical publishing identity may occur in either role; the account display name and GitHub service identity are role-specific.
+publisher_identity='L[i]feGood <278775939\+L[i]feGood-acc@users\.noreply\.github\.com>'
+publisher_author='L[i]feGood\.acc <278775939\+L[i]feGood-acc@users\.noreply\.github\.com>'
+service_committer='GitHub <norepl[y]@github\.com>'
+contributors='[A-Za-z0-9 .-]+ contributors <[^ ]*(noreply|invalid\.example)[^ ]*>'
+strip_public() { sed -e 's#/home/web_user#EMSCRIPTEN_HOME#g' -e 's/L[i]feGood-acc/PUBLISHER/g' -e 's/l[i]fegood-acc/PUBLISHER/g'; }
 # Branch names under the publisher's name are public only in Git metadata, never in a file or a diff (review 1151 P2-1): in real ref names
 # (refs/heads|tags|remotes/<remote>/<name>/…, only in the list of refs, never in a commit message) and in the merge lines of real merge
 # commits (more than one parent; lines "Merge … branch '<name>/…'" or "Merge … into <name>/…"; review 1153). Every other name, address or
@@ -39,7 +44,7 @@ strip_refs() { strip_public | sed -E -e 's#^(refs/(heads|tags|remotes/[A-Za-z0-9
 strip_merge_messages() { strip_public | sed -E -e "/^Merge /s#(branch '(origin/)?)L[i]feGood/#\\1PUBLISHER_BRANCH/#g" -e '/^Merge /s#( into )L[i]feGood/#\1PUBLISHER_BRANCH/#g'; }
 
 report() { # $1 = label, stdin = findings
-  n=$(wc -l < "$tmp/f"); if [ "$n" -gt 0 ]; then echo "FINDINGS ($1): $n"; head -20 "$tmp/f" | cut -c1-200; found=$((found + n)); else echo "ok: $1"; fi
+  n=$(wc -l < "$tmp/f"); if [ "$n" -gt 0 ]; then echo "FINDINGS ($1): $n"; if [ "${CI:-}" = true ] || [ "${GITHUB_ACTIONS:-}" = true ]; then echo "Finding details withheld in CI."; else head -20 "$tmp/f" | cut -c1-200; fi; found=$((found + n)); else echo "ok: $1"; fi
 }
 
 scan_stream() { # stdin = text, $1 = "refs" for the list of ref names, "merge-messages" for messages of merge commits (other messages, file contents and diffs: no argument); prints matching lines with the rule that hit (the text is buffered: every rule must see all of it; the token rule skips lines over 2000 characters, i.e. embedded base64, which matches token shapes by chance)
@@ -65,24 +70,28 @@ report "files ($(echo "$files" | wc -l | tr -d ' ') files)"
 
 # 2) history, all refs: every message (Git metadata) and every diff (file contents), each scanned with its own rules
 : > "$tmp/f"
-git log --all --no-merges --no-color --format='COMMIT %H%n%an <%ae>%n%cn <%ce>%n%B' > "$tmp/history-msg"
-git log --all --merges --no-color --format='COMMIT %H%n%an <%ae>%n%cn <%ce>%n%B' > "$tmp/history-merge"
+git log --all --no-merges --no-color --format='COMMIT %H%n%B' > "$tmp/history-msg"
+git log --all --merges --no-color --format='COMMIT %H%n%B' > "$tmp/history-merge"
+git log --all --format='%an <%ae>' | sort -u > "$tmp/authors"
+git log --all --format='%cn <%ce>' | sort -u > "$tmp/committers"
+# Exempt only the exact, approved names and addresses in their corresponding roles; all other identity text remains subject to history scans.
+{ grep -vxE "$publisher_identity|$publisher_author" "$tmp/authors"; grep -vxE "$publisher_identity|$service_committer" "$tmp/committers"; } > "$tmp/history-identities"
 # hunk headers without Git's function context: it repeats a line of the file that a diff of its own already shows in full, and Git cuts it
 # after 80 characters, which can split the publisher's handle so that strip_public no longer sees it (item 1221: a README line with the repository URL)
 git log --all -p --no-color --format='COMMIT %H' | sed -E 's/^(@@ [^@]+ @@).*/\1/' > "$tmp/history"
 # e-mail rule: not for vendored third-party files (editor/vendor, licenses, notices, lock file); the diff header tells which file a line belongs to
 awk '/^diff --git /{skip = ($0 ~ / b\/(editor\/vendor\/|licenses\/|THIRD_PARTY_NOTICES\.md|package-lock\.json)/)} !skip' "$tmp/history" > "$tmp/history-own"
-{ scan_stream < "$tmp/history-msg" | sed 's/^/message: /'; scan_stream merge-messages < "$tmp/history-merge" | sed 's/^/merge message: /'; scan_stream < "$tmp/history" | sed 's/^/diff: /'
-  cat "$tmp/history-msg" "$tmp/history-merge" "$tmp/history-own" | grep -aEon "$pat_mail" | grep -aviE "$mail_ok" | sed 's/^/e-mail: /'; } | sed 's/^/history: /' >> "$tmp/f"
+{ scan_stream < "$tmp/history-msg" | sed 's/^/message: /'; scan_stream merge-messages < "$tmp/history-merge" | sed 's/^/merge message: /'; scan_stream < "$tmp/history" | sed 's/^/diff: /'; scan_stream < "$tmp/history-identities" | sed 's/^/identity metadata: /'
+  cat "$tmp/history-msg" "$tmp/history-merge" "$tmp/history-identities" "$tmp/history-own" | grep -aEon "$pat_mail" | grep -aviE "$mail_ok" | sed 's/^/e-mail: /'; } | sed 's/^/history: /' >> "$tmp/f"
 report "history ($(git rev-list --all --count) commits, $(git for-each-ref refs/heads refs/tags | wc -l | tr -d ' ') refs)"
 
 # 3) identities, ref names, tag messages
 : > "$tmp/f"
-git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u > "$tmp/ids"
-grep -vE '^[A-Za-z0-9 .-]+ contributors <[^ ]*(noreply|invalid\.example)[^ ]*>$' "$tmp/ids" | grep -vxE 'L[i]feGood <278775939\+L[i]feGood-acc@users\.noreply\.github\.com>' | sed 's/^/identity not allowed: /' >> "$tmp/f"
+grep -vxE "$contributors|$publisher_identity|$publisher_author" "$tmp/authors" | sed 's/^/author not allowed: /' >> "$tmp/f"
+grep -vxE "$contributors|$publisher_identity|$service_committer" "$tmp/committers" | sed 's/^/committer not allowed: /' >> "$tmp/f"
 git for-each-ref --format='%(refname) %(taggername) %(taggeremail)' | scan_stream refs | sed 's/^/ref: /' >> "$tmp/f"
 git config --local --get-regexp '^(user|remote)\.' 2>/dev/null | grep -aE 'remote\..*url|user\.email' | grep -aviE "$mail_ok|github\.com[/:]LifeGood-acc/" | sed 's/^/local git config: /' >> "$tmp/f"
-report "identities (author and committer: neutral \"... contributors\" noreply or exactly the publishing identity) and ref names"
+report "identities (neutral \"... contributors\" noreply or approved exact role-specific public identities) and ref names"
 
 # 4) image metadata
 : > "$tmp/f"
@@ -104,8 +113,8 @@ PY
 done
 report "image metadata"
 
-# 5) public texts are English (owner's decision, 10.12.2026): README, CHANGELOG, docs, manifest and the comments of the shipped code,
-# never a German sentence (German interface terms only quoted in italics). The rules are in dev/english-check.mjs; a copy of this script
+# 5) public texts are English, except for the linked root README.de.md: README, CHANGELOG, docs, manifest and shipped code comments,
+# outside that exception no German sentence (interface terms may be quoted in italics). Rules are in dev/english-check.mjs; a copy of this script
 # without that file (the throw-away repositories of test/privacy-rule.test.mjs) skips this step, test/english-text.test.mjs makes sure it is here.
 : > "$tmp/f"
 if [ -f dev/english-check.mjs ]; then

@@ -53,6 +53,25 @@ try {
   await press('Tab', 8)
   check((await focusId()) === 'b-surface', 'Shift+Tab goes back from Darstellung to Fläche')
 
+
+  // ----- sidebar tab navigation: both arrows wrap, Home/End reach the boundaries -----
+  await b.ev(`document.getElementById('tab-params').click(); document.getElementById('tab-params').focus()`)
+  const activeTab = (name) => b.ev(`(() => {
+    const tabs = [...document.querySelectorAll('#tabs [role=tab]')]
+    const active = document.getElementById('tab-${name}')
+    return document.activeElement === active
+      && tabs.every((tab) => tab.getAttribute('aria-selected') === String(tab === active) && tab.tabIndex === (tab === active ? 0 : -1))
+      && document.getElementById('pane').getAttribute('aria-labelledby') === active.id
+  })()`)
+  await press('ArrowLeft')
+  check(await activeTab('recipe'), 'ArrowLeft on the first sidebar tab wraps to Recipe, with focus and ARIA state')
+  await press('ArrowRight')
+  check(await activeTab('params'), 'ArrowRight on the last sidebar tab wraps to Parameters, with focus and ARIA state')
+  await press('End')
+  check(await activeTab('recipe'), 'End selects the last sidebar tab')
+  await press('Home')
+  check(await activeTab('params'), 'Home selects the first sidebar tab')
+
   // ----- the split button: Enter and Space on Fläche ⇄ -----
   await b.ev(`document.getElementById('b-surface').focus()`)
   await press('Enter')

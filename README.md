@@ -1,5 +1,7 @@
 # 3D Modeler (Orca plugin)
 
+English · [Deutsch](README.de.md)
+
 <img src="editor/icon.png" width="96" height="96" alt="3D Modeler logo, a white extrusion arrow above a block on a green tile">
 
 Build solid parts from numbers. A **recipe** (a small `.3dparam` JSON file: parameters and steps) becomes a closed 3D model you can see, measure, check for
@@ -9,6 +11,8 @@ editor takes the change over. Runs fully offline.
 **This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need the precise kernel, which is not in this package: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They are in the separate plugin [3D Modeler Precise](https://github.com/LifeGood-acc/3d-modeler-precise). Here they stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). **Both plugins can be installed together:** both open `.3dparam` files. With both installed, Orca opens such a file in 3D Modeler (Orca picks between two default editors by plugin id, and a plugin cannot change that); choose **3D Modeler Precise** in the view toggle above the file, which is recommended for fillets, chamfers, shells and STEP. In the + menu this edition's templates are called "3D Modeler (small): …", so none is listed twice. Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
 
 ![3D Modeler: a pipe clamp built from five parameters in five steps, with dimensions in the view and the 3D-printing check on the right](docs/images/cover.png)
+
+[Using it](#using-it) · [Recipe format](#the-recipe-format-version-1) · [Agent bridge](#the-agent-bridge) · [Installation](#install) · [Tests](#tests)
 
 ### Try a bolt-circle flange
 
@@ -37,7 +41,9 @@ own "Save as" dialog (the plugin never learns the path); saving the recipe is Or
 - **Check**: watertight, size, volume, weight (material and density), parts (a list when the recipe has several), holes, triangles, thinnest wall (a *hint* from a ray sample over a grid, not a proof) and **overhangs** (a hint: downward faces that lean out more than 45° and do not rest on the plate; tick "Mark overhangs in the view" to colour them; the limit is `print.overhang`).
 - **Recipe**: the same file as text; what an agent writes.
 - **Export…**: choose a format (3MF, STL, GLB, OBJ, PLY; STEP is listed and marked as not included), "Make copy", then "Save as…" (Orca wants a click in the dialog for the save). The recipe stays unchanged.
-- Keys: `R` show all, `1`–`7` views, `D` dimensions, `P` panel, `E` export, `⌘Z` / `⇧⌘Z` undo/redo, `⌘S` hand over to Orca (which saves).
+- Keys: `R` show all, `1`–`8` views, `D` dimensions, `P` panel, `E` export, `⌘Z` / `⇧⌘Z` undo/redo, `⌘S` hand over to Orca (which saves).
+
+![Set parameters, build features, check the model, and export.](docs/images/workflow.svg)
 
 ## The recipe format (version 1)
 
@@ -100,7 +106,7 @@ The toolbar follows the viewers: View ▾ · [Surface ⇄ | Appearance ▾] · M
 
 ## Tests
 
-`orca plugin test .` (unit tests, fuzz, repo rules), `orca plugin check .`, `orca plugin validate .`, and the browser tests `node dev/e2e-modeler.mjs` (needs Google Chrome and python3: loads
+`orca plugin test .` (unit tests, fuzz, repo rules), `orca plugin check .`, `orca plugin validate .`, and the browser tests `node dev/e2e-modeler.mjs` (needs the Playwright Chromium headless shell and python3: loads
 the editor under Orca's frame policy, edits, undoes, exports the formats and compares the bytes with what Node makes from the same recipe), `e2e-m4.mjs`, `e2e-keys.mjs` (real key events and Chrome's accessibility tree, not a screen reader), `e2e-export.mjs` (PNG and WebM measured) and `e2e-measure.mjs` (real clicks against known sizes).
 `dev/e2e-lite.mjs` is the browser test of this edition (the marked steps, the notice, the keys and the accessibility tree); `sh dev/e2e-all.sh [log-folder]` runs all browser tests one after the other and prints the exit code of each. `FUZZ_N=150000 node --test test/fuzz.test.mjs` runs a longer fuzz.
 
@@ -120,9 +126,18 @@ This is not legal advice; the duties come from the license texts.
 
 ## Development
 
+Run the existing Node test suite without Orca using Node.js 20 or newer and Python 3 (for test fixtures where needed):
+
+```sh
+npm ci
+npm test
+```
+
+For browser tests, install the Playwright headless shell with `npx playwright install chromium-headless-shell`. Orca-specific validation and in-app smoke tests require the Orca desktop CLI.
+
 ```sh
 orca plugin validate . && orca plugin check . && orca plugin test .
-node --test test/                            # unit tests, fuzz and repository rules
+npm test                                     # unit tests, fuzz and repository rules
 npm ci && npm run build                      # rebuild editor/vendor from the locked npm packages (package-lock.json); the result must equal the committed files
 npm run verify-build                         # the same comparison without writing (also: node dev/vendor.mjs --check, offline)
 sh dev/privacy-check.sh                      # no private data in any file or in the whole Git history (0 findings expected)
