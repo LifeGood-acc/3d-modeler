@@ -39,3 +39,12 @@ export const ACTIONS = [...OURS]
 function asKey(ev, key) {
   return { key, target: ev.target, metaKey: ev.metaKey, ctrlKey: ev.ctrlKey, altKey: ev.altKey, shiftKey: ev.shiftKey, repeat: ev.repeat }
 }
+
+/** The next horizontal tab index, or null when the key is not a tab-navigation key. Arrow keys wrap in both directions. */
+export function tabIndexForKey(key, index, count) {
+  if (key === 'ArrowRight') return (index + 1) % count
+  if (key === 'ArrowLeft') return (index + count - 1) % count
+  if (key === 'Home') return 0
+  if (key === 'End') return count - 1
+  return null
+}
