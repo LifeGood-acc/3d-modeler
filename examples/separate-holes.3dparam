@@ -1,0 +1,13 @@
+{
+  "format": "3dparam", "version": 1, "unit": "mm", "name": "Separate holes",
+  "params": {
+    "left_d": { "value": 20, "label": { "en": "Left hole diameter", "de": "Linker Lochdurchmesser" }, "min": 1, "max": 40 },
+    "right_d": { "value": 20, "label": { "en": "Right hole diameter", "de": "Rechter Lochdurchmesser" }, "min": 1, "max": 40 },
+    "spacing": { "value": 60, "label": { "en": "Center spacing", "de": "Mitte–Mitte-Abstand" }, "min": 1, "max": 90 }
+  },
+  "features": [
+    { "type": "box", "name": "Plate", "size": [120, 50, 6] },
+    { "type": "hole", "name": "Left", "d": "left_d", "depth": "through", "at": ["-spacing/2", 0, 0] },
+    { "type": "hole", "name": "Right", "d": "right_d", "depth": "through", "at": ["spacing/2", 0, 0] }
+  ]
+}

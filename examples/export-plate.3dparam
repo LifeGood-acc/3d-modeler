@@ -1,0 +1,18 @@
+{
+  "format": "3dparam", "version": 1, "unit": "mm", "name": "Export plate",
+  "params": {
+    "length": { "value": 100, "label": { "en": "Length", "de": "Länge" }, "min": 30 },
+    "width": { "value": 50, "label": { "en": "Width", "de": "Breite" }, "min": 30 },
+    "thickness": { "value": 6, "label": { "en": "Thickness", "de": "Dicke" }, "min": 1 },
+    "hole_d": { "value": 5, "label": { "en": "Hole diameter", "de": "Lochdurchmesser" }, "min": 1 },
+    "inset": { "value": 8, "label": { "en": "Hole center from edge", "de": "Lochmitte vom Rand" }, "min": 1 }
+  },
+  "features": [
+    { "type": "box", "name": "Plate", "size": ["length", "width", "thickness"] },
+    {
+      "type": "hole", "name": "Four holes", "d": "hole_d", "depth": "through",
+      "at": ["inset-length/2", "inset-width/2", 0],
+      "pattern": { "kind": "linear", "n": [2, 2], "d": ["length-2*inset", "width-2*inset"] }
+    }
+  ]
+}

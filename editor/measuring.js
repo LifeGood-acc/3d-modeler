@@ -5,9 +5,10 @@ import { installMeasureInteraction } from './shared/measure-wire.js'
 import { buildMeasureTab } from './shared/measure-ui.js'
 import { h } from './ui.js'
 import { measureT, MEASURE_MODES } from './src/measure-text.js'
+import { pickedRimDiameter, pickHoleRim, retainedHoleReference } from './src/hole-reference.js'
 
 /**
- * ctx: { view, T (the page's text function), lang, stage (element), toast(text), confirm(opts) -> Promise<bool>, fmt(v, digits), onChange() }
+ * ctx: { view, T (the page's text function), lang, stage (element), toast(text), confirm(opts) -> Promise<bool>, fmt(v, digits), currentBuild(), onChange() }
  * Returns { measure, isOn(), setOn(on), mode(), setMode(m), tab: { panel, render() }, escape() -> bool, sync(), dropIfChanged(sig) }
  */
 export function createMeasuring(ctx) {
@@ -18,15 +19,31 @@ export function createMeasuring(ctx) {
   let mode = 'distance'
   let tab = null
   let lastSig = null
+  let emptyAction
+  let emptyHint
+  let rimMode = false
+  let rimGesture = null
+  let circlePicks = []
+  let rimProofs = new WeakMap()
+  const rimsByBuild = new WeakMap()
+  const recipeRim = h('div', { id: 'measure-recipe-rim' })
+  const rimTarget = h('div', { id: 'measure-rim-target', hidden: true, 'aria-hidden': 'true' })
+  stage.append(rimTarget)
   const out = h('div', { id: 'measure-out', role: 'status' })
   out.hidden = true
   const barModes = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': T('meas_bar'), id: 'measure-modes' })
+  const rimToggle = h('button', { type: 'button', id: 'b-ms-rim', text: T('meas_rim_pick'), onclick: () => {
+    rimMode = !rimMode
+    clearCircleDraft()
+    measure.cancelDraft()
+  } })
   const finishChain = h('button', { type: 'button', id: 'b-ms-finish', hidden: true, text: T('meas_finish_chain'), onclick: () => measure.finishChain(false) })
   const done = h('button', { type: 'button', id: 'b-ms-done', text: T('meas_done'), onclick: () => setOn(false) })
   const bar = document.getElementById('measure-bar')
+  const accuracy = () => h('p', { class: 'lead', text: T('meas_approx') })
   bar.setAttribute('role', 'group')
   bar.setAttribute('aria-label', T('meas_group'))
-  bar.append(barModes, finishChain, done, out)
+  bar.append(barModes, rimToggle, finishChain, done, out, accuracy())
   for (const m of MEASURE_MODES) {
     const b = h('button', { type: 'button', role: 'radio', dataset: { v: m }, text: T('meas_mode_' + m), onclick: () => setMode(m) })
     barModes.append(b)
@@ -43,7 +60,88 @@ export function createMeasuring(ctx) {
   function showText(lines, isHint = true) {
     out.hidden = false
     out.className = isHint && lines.length <= 2 ? 'hint' : ''
-    out.replaceChildren(...lines.map((text) => h('div', { text })))
+    const text = isHint && rimMode && lines[0] === t('ms_hint_circle') ? [T('meas_rim_hint'), ...lines.slice(1)] : lines
+    out.replaceChildren(...text.map((line) => h('div', { text: line })))
+    if (!isHint) showRecipeRim()
+  }
+  function showRecipeRim() {
+    recipeRim.remove()
+    const picked = measure.store.get(measure.store.selected())
+    const proof = rimProofs.get(picked)
+    if (!proof || proof.build !== ctx.currentBuild() || picked.pts.some((p, i) => p !== proof.points[i])) return
+    recipeRim.textContent = T('meas_recipe_rim', { d: ctx.fmt(proof.diameter, 2) })
+    out.append(recipeRim)
+  }
+  function clearRimTarget() {
+    rimGesture = null
+    rimTarget.hidden = true
+  }
+  function clearCircleDraft() {
+    circlePicks = []
+    clearRimTarget()
+  }
+  function partRims(build, partIndex) {
+    if (!rimsByBuild.has(build)) rimsByBuild.set(build, new Map())
+    const parts = rimsByBuild.get(build)
+    if (!parts.has(partIndex)) {
+      const part = [...new Set(build.steps.map((step) => step.part))][partIndex]
+      const mesh = (build.partList ?? [build.part])[partIndex]
+      const refs = Object.values(build.holeReferences ?? {}).filter((ref) => ref.part === part)
+      parts.set(partIndex, refs.map((ref) => retainedHoleReference(ref, mesh)))
+    }
+    return parts.get(partIndex)
+  }
+  function rimPick(hit, x, y) {
+    if (!rimMode || mode !== 'circle' || measure.armed()) return
+    const build = ctx.currentBuild()
+    const partIndex = host.partOfHit(hit)
+    if (!build || partIndex < 0) return
+    const point = host.modelRoot.worldToLocal(hit.point.clone())
+    const target = pickHoleRim(partRims(build, partIndex), point.toArray())
+    if (!target) return
+    const a = point.clone().fromArray(target.segment.a)
+    const edge = point.clone().fromArray(target.segment.b).sub(a)
+    const along = Math.max(0, Math.min(1, point.sub(a).dot(edge) / (edge.lengthSq() || 1)))
+    const snapped = host.modelRoot.localToWorld(a.addScaledVector(edge, along))
+    const screen = view.project(...snapped.toArray())
+    if (Math.hypot(screen[0] - x, screen[1] - y) > 5) return
+    // At a triangle boundary the ray may miss the rim itself. A foreground hit, including a flush
+    // face from a different part, still rules out a visible target at this pixel.
+    const front = host.pickAt(...screen)
+    if (front) {
+      const epsilon = 1e-6 * Math.max(1, host.diag())
+      const depth = front.distance - snapped.distanceTo(host.camera.position)
+      if (depth < -epsilon || (depth <= epsilon && host.partOfHit(front) !== partIndex)) return
+    }
+    return { ...target, build, partIndex, snapped, screen }
+  }
+  function takeRimPick(hit) {
+    const gesture = rimGesture
+    clearRimTarget()
+    if (gesture?.phase !== 'released') return
+    const { proof, x, y } = gesture
+    // The release can confirm the point that was already shown, but cannot create a new target.
+    const current = rimPick(hit, x, y)
+    if (current?.rim === proof.rim && current.build === proof.build && current.partIndex === proof.partIndex &&
+        current.snapped.distanceToSquared(proof.snapped) <= 1e-8) return proof
+  }
+  function addPick(hit) {
+    const proof = takeRimPick(hit)
+    if (mode !== 'circle' || measure.armed()) return measure.add(hit)
+    const count = measure.draft()?.count ?? 0
+    const selected = measure.store.selected()
+    circlePicks = circlePicks.slice(0, count)
+    if (circlePicks.length === count) circlePicks.push(proof)
+    measure.add(proof ? { ...hit, point: proof.snapped } : hit)
+    const picked = measure.store.get(measure.store.selected())
+    if (count !== 2 || picked?.kind !== 'circle' || picked.id === selected) return
+    const build = ctx.currentBuild()
+    const diameter = pickedRimDiameter(circlePicks, build)
+    clearCircleDraft()
+    if (diameter === undefined || !measure.compute(picked).ok) return
+    // The shared store replaces point arrays on edits. A moved or replaced point loses its original hit provenance.
+    rimProofs.set(picked, { build, points: picked.pts.slice(), diameter })
+    showRecipeRim()
   }
   const measure = createMeasure({
     t,
@@ -53,6 +151,7 @@ export function createMeasuring(ctx) {
     canvas: host.canvas,
     stage,
     onChange: () => {
+      clearRimTarget()
       if (tab) tab.render()
       sync()
       ctx.onChange && ctx.onChange()
@@ -77,6 +176,8 @@ export function createMeasuring(ctx) {
   }
   function sync() {
     bar.hidden = !on
+    rimToggle.hidden = mode !== 'circle'
+    rimToggle.setAttribute('aria-pressed', String(rimMode))
     stage.classList.toggle('measuring', on)
     for (const b of barModes.children) {
       b.setAttribute('aria-checked', String(b.dataset.v === mode))
@@ -86,11 +187,15 @@ export function createMeasuring(ctx) {
     finishChain.hidden = !(on && mode === 'chain' && d && d.kind === 'chain' && d.count >= 2)
     const btn = document.getElementById('b-measure')
     if (btn) btn.setAttribute('aria-pressed', String(on))
+    if (emptyAction) emptyAction.textContent = on ? T('meas_stop') : t('mp_start')
+    if (emptyHint) emptyHint.textContent = on ? T('meas_empty_active') : t('mp_empty')
   }
   function setOn(next) {
     if (next === on) return
     if (!next) endDraft()
-    if (!next && bar.contains(document.activeElement)) document.getElementById('b-measure').focus() // the bar is about to be hidden: the keyboard goes back to its button
+    if (!next && (bar.contains(document.activeElement) || document.activeElement === emptyAction)) document.getElementById('b-measure').focus()
+    rimMode = false
+    clearCircleDraft()
     on = next
     sync()
     measure.cancelDraft()
@@ -102,6 +207,8 @@ export function createMeasuring(ctx) {
   function setMode(m) {
     if (!MEASURE_MODES.includes(m) || m === mode) return
     if (on) endDraft()
+    rimMode = false
+    clearCircleDraft()
     mode = m
     if (on) {
       measure.cancelDraft()
@@ -112,6 +219,42 @@ export function createMeasuring(ctx) {
 
   // a click (not a drag) on the model: a point of the measurement, or the choice of a part
   let down = null
+  host.controls.addEventListener('change', clearRimTarget)
+  window.addEventListener('blur', clearRimTarget)
+  host.canvas.addEventListener('pointerleave', clearRimTarget)
+  host.canvas.addEventListener('lostpointercapture', clearRimTarget)
+  host.canvas.addEventListener('pointercancel', () => {
+    down = null
+    clearRimTarget()
+  })
+  host.canvas.addEventListener('pointermove', (e) => {
+    if (!on || !rimMode || down || e.buttons || e.pointerType === 'touch' || rimGesture?.phase === 'pressed') return clearRimTarget()
+    const hit = host.pickAt(e.clientX, e.clientY)
+    const proof = hit && rimPick(hit, e.clientX, e.clientY)
+    if (!proof) return clearRimTarget()
+    const box = stage.getBoundingClientRect()
+    rimTarget.style.left = `${proof.screen[0] - box.left - stage.clientLeft}px`
+    rimTarget.style.top = `${proof.screen[1] - box.top - stage.clientTop}px`
+    rimGesture = { phase: 'visible', proof, pointerId: e.pointerId, x: e.clientX, y: e.clientY }
+    rimTarget.hidden = false
+  })
+  const samePointerPosition = (gesture, e) => gesture.pointerId === e.pointerId && gesture.x === e.clientX && gesture.y === e.clientY
+  // Capture before the shared marker handler, which can stop propagation of pointerdown.
+  host.canvas.addEventListener('pointerdown', (e) => {
+    const target = rimGesture
+    const visible = !rimTarget.hidden && rimTarget.getClientRects().length > 0
+    clearRimTarget()
+    if (e.button !== 0 || e.pointerType === 'touch' || target?.phase !== 'visible' || !visible || !samePointerPosition(target, e) ||
+        target.proof.build !== ctx.currentBuild() || document.elementFromPoint(...target.proof.screen) !== host.canvas) return
+    rimGesture = { ...target, phase: 'pressed', time: performance.now() }
+  }, true)
+  host.canvas.addEventListener('pointerup', (e) => {
+    const press = rimGesture
+    clearRimTarget()
+    if (e.button === 0 && press?.phase === 'pressed' && samePointerPosition(press, e) && performance.now() - press.time < 500) {
+      rimGesture = { ...press, phase: 'released' }
+    }
+  }, true)
   host.canvas.addEventListener('pointerdown', (e) => {
     down = { x: e.clientX, y: e.clientY, t: performance.now() }
   })
@@ -123,18 +266,20 @@ export function createMeasuring(ctx) {
     if (moved > 4 || !quick || e.button !== 0) return
     if (on) {
       const hit = host.pickAt(e.clientX, e.clientY)
-      if (hit) measure.add(hit)
+      if (hit) addPick(hit)
     } else if (ctx.onClickPart) ctx.onClickPart(e.clientX, e.clientY)
   })
   installMeasureInteraction({
     canvas: host.canvas,
     camera: host.camera,
     controls: host.controls,
-    measure,
+    measure: { ...measure, add: addPick },
     canEdit: () => on || (tab && tab.active()),
     isMeasuring: () => on,
     pickAt: host.pickAt
   })
+  // The shared handler runs before this cleanup and can consume the same release.
+  host.canvas.addEventListener('pointerup', clearRimTarget)
 
   // the tab: the viewers' list, built once and put into the pane when the tab is chosen
   const panel = h('div', { id: 'measure-panel' })
@@ -147,7 +292,13 @@ export function createMeasuring(ctx) {
       return false
     }
   }
-  const built = buildMeasureTab({ t, panel, measure, locale: lang, copy: copyText, flash: (text) => ctx.toast(text), startMeasuring: () => setOn(true), confirm: ctx.confirm })
+  const built = buildMeasureTab({
+    t, panel, measure, locale: lang, copy: copyText, flash: (text) => ctx.toast(text),
+    startMeasuring: (forPointEdit) => setOn(forPointEdit === true || !on),
+    confirm: ctx.confirm
+  })
+  emptyAction = panel.querySelector('#b-ms-start')
+  emptyHint = panel.querySelector('#measure-empty p')
   tab = {
     panel,
     render: () => built.render(),
@@ -155,7 +306,7 @@ export function createMeasuring(ctx) {
     show(pane, shown) {
       activeTab = shown
       if (shown) {
-        pane.replaceChildren(panel)
+        pane.replaceChildren(accuracy(), panel)
         built.render()
       }
     }
@@ -169,13 +320,22 @@ export function createMeasuring(ctx) {
     setMode,
     tab,
     sync,
+    clearRecipeRim() {
+      recipeRim.remove()
+      rimProofs = new WeakMap()
+      const edgeDraft = circlePicks.some(Boolean)
+      clearCircleDraft()
+      if (edgeDraft) measure.cancelDraft()
+    },
     /** Esc: leave the unfinished measurement, else leave measuring. True when something was done. */
     escape() {
+      clearRimTarget()
       if (measure.armed && measure.armed()) {
         measure.disarm()
         return true
       }
       if (measure.draft()) {
+        clearCircleDraft()
         measure.cancelDraft()
         showText([t('ms_hint_' + mode)], true)
         return true

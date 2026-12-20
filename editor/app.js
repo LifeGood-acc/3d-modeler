@@ -14,6 +14,7 @@ import { renderFeatures as renderFeaturesTab } from './features-ui.js'
 import { locateError } from './src/locate.js'
 import { diffRecipes, describeItems } from './src/diff.js'
 import { overhangs } from './src/overhang.js'
+import { holeGuide, nearestHoleReference, retainedHoleReference } from './src/hole-reference.js'
 import { prefsFromStore } from './src/prefs.js'
 import { lookFromPrefs, lookToPrefs, surfaceKeys, nextLook, lookMenuItems, LOOK_DEFAULTS } from './src/look.js'
 import { plainKey, commandKey, VIEW_OF, tabIndexForKey } from './src/keys.js'
@@ -91,9 +92,15 @@ const state = {
   selected: -1,
   selectedName: '', // its name (a rebuild looks the part up again by name)
   selectedPart: -1, // the part chosen in the view or in the Check tab (several parts only)
-  exported: null // { bytes, format, name, rev }
+  exported: null // the prepared copy belonging to the open Export dialog
 }
 let rev = 0 // rises with every change of the recipe
+let invalidateExport = null
+function advanceRevision() {
+  rev++
+  invalidateExport?.()
+  measuring?.clearRecipeRim()
+}
 const history = createHistory()
 let doc = null // the Orca document session (editor), null in the panel
 let flash = '' // a notice shown in the banner (outside change)
@@ -172,11 +179,13 @@ if (!state.noWebgl) {
     T,
     lang,
     stage: $('stage'),
+    currentBuild: () => canExport() ? state.build : null,
     toast: (text) => toast(text),
     confirm: (o) => askConfirm({ ...o, danger: false }),
     fmt,
     onChange: () => {
       renderChips()
+      updateHoleGuide()
       if (cardMode) renderPane(false, 'measure') // the Measure card comes with the mode and goes when the list is empty
     },
     onClickPart: (x, y) => selectPart(view.partAt(x, y), { toggle: true })
@@ -193,6 +202,7 @@ function setText(text, { group = null, source = 'edit', record = true } = {}) {
   if (source === 'edit' && readOnly()) return false
   if (source === 'edit' && text === state.text && !state.parseError) return true // the same text again (input, then change): nothing to do
   state.text = text
+  advanceRevision()
   let recipe = null
   try {
     recipe = parseRecipe(text)
@@ -201,6 +211,9 @@ function setText(text, { group = null, source = 'edit', record = true } = {}) {
     state.parseError = e instanceof RecipeError ? { code: e.code, args: e.args, message: e.message } : { code: 'json', args: { why: String(e && e.message) }, message: String(e && e.message) }
   }
   if (!recipe) {
+    clearTimeout(buildTimer)
+    state.busy = false
+    state.progress = null
     releaseLoad() // nothing will be built: the panel is as drawn as it gets
     render()
     return false
@@ -209,8 +222,6 @@ function setText(text, { group = null, source = 'edit', record = true } = {}) {
   if (record) history.push(text, group)
   if (source === 'edit' && doc) doc.change(text)
   if (!doc && source !== 'load') store.set(PANEL_KEY, text)
-  rev++
-  state.exported = null
   scheduleBuild()
   render()
   return true
@@ -321,7 +332,7 @@ function render(only) {
   $('b-undo').disabled = readOnly() || !history.canUndo
   $('b-redo').disabled = readOnly() || !history.canRedo
   $('b-new').disabled = readOnly()
-  $('b-export').disabled = !state.build || !!state.buildError || !r || state.build.rev !== rev
+  $('b-export').disabled = !canExport()
   renderChips()
   renderStatus() // also without a recipe: the version stands in the empty view too
   renderBanner()
@@ -506,7 +517,62 @@ function renderPane(force = false, only = null) {
   // a pane that was rebuilt must not drop the keyboard focus (typing in the wall limit, moving along the feature list)
   if (mark && !mark.host.contains(document.activeElement)) restoreFocus(mark, mark.host)
   state.typingId = null
+  updateHoleGuide()
 }
+
+let shownHole
+function updateHoleGuide() {
+  const active = document.activeElement
+  const references = state.build?.holeReferences
+  let reference
+  if (!state.noWebgl && references && canExport() && !measuring?.isOn() && !active?.closest('.dialog')) {
+    const param = active?.dataset.name
+    const selected = param
+      ? state.recipe.features.findIndex((feature, i) => references[i] && namesUsedBy(feature, [param]).length)
+      : cardMode || state.tab === 'features' ? state.selected : -1
+    reference = references[selected]
+    if (reference) {
+      if (reference === shownHole) return // partner and primary belong to the same immutable build
+      const partIndex = [...new Set(state.build.steps.map((step) => step.part))].indexOf(reference.part)
+      const mesh = (state.build.partList ?? [state.build.part])[partIndex]
+      const primary = retainedHoleReference(reference, mesh)
+      const retained = { [selected]: primary }
+      if (primary.centers.length === 1 && primary.rims[0]) {
+        for (const [index, other] of Object.entries(references)) {
+          if (other !== reference && other.part === reference.part && other.centers.length === 1) retained[index] = retainedHoleReference(other, mesh)
+        }
+      }
+      const partnerIndex = nearestHoleReference(retained, selected)
+      const partner = retained[partnerIndex]
+      const { lines, edge, distance, gap, hasToolOnly } = holeGuide(primary, partner)
+      view.setHoleGuide(lines)
+      const mm = (v) => fmt(v, 2)
+      const texts = [T('hole_reference', { d: mm(reference.diameter) })]
+      if (hasToolOnly) texts.push(T('hole_tool_only'))
+      if (reference.rimDiameter !== reference.diameter) texts.push(T('hole_rim', { d: mm(reference.rimDiameter) }))
+      if (edge) texts.push(T('hole_bounds', { x: mm(edge[0]), y: mm(edge[1]) }))
+      if (partner) {
+        const name = state.recipe.features[partnerIndex].name || T('type_hole')
+        texts.push(T('hole_partner', { name, n: partnerIndex + 1, d: mm(partner.rimDiameter) }))
+      }
+      if (distance !== undefined) texts.push(T('hole_distance', { d: mm(distance) }))
+      if (gap !== undefined) texts.push(T('hole_gap', { d: mm(gap) }))
+      const status = $('hole-reference')
+      status.textContent = texts.join(' · ')
+      status.hidden = false
+      shownHole = reference
+      return
+    }
+  }
+  if (!shownHole) return
+  shownHole = undefined
+  const status = $('hole-reference')
+  status.hidden = true
+  status.textContent = ''
+  view.setHoleGuide(null)
+}
+document.addEventListener('focusin', () => queueMicrotask(updateHoleGuide))
+document.addEventListener('focusout', () => queueMicrotask(updateHoleGuide))
 
 // ----- parameters -----
 function paramStatus(name, entry, resolved) {
@@ -873,7 +939,7 @@ async function useTemplate(id, key, values = null) {
 async function closeRecipe() {
   const ok = await askConfirm({ title: T('close_title'), text: T('close_text'), confirmLabel: T('close_ok'), cancelLabel: T('cancel') })
   if (!ok) return
-  rev++
+  advanceRevision()
   state.recipe = null
   state.text = ''
   state.parseError = null
@@ -889,8 +955,11 @@ async function closeRecipe() {
   showStart()
   render()
 }
+function canExport() {
+  return state.build?.rev === rev && !!state.recipe && !state.parseError && !state.buildError
+}
 const openExportDialog = () => {
-  if (!state.build || state.buildError || !state.recipe) return toast(T('ex_none'))
+  if (!canExport()) return toast(T('ex_none'))
   openExport(exportCtx)
 }
 const exportCtx = {
@@ -904,6 +973,8 @@ const exportCtx = {
   prefs,
   savePrefs,
   rev: () => rev,
+  canExport,
+  setExportInvalidation: (fn) => (invalidateExport = fn),
   clientFor,
   keepPrecise,
   engineFor,

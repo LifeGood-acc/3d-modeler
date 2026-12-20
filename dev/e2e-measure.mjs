@@ -24,16 +24,70 @@ const open = async (n) => {
   await b.waitFor('window.__h && window.__h.state.build', 30000, 'first build')
 }
 const proj = (x, y, z) => b.ev(`window.__h.view.project(${x}, ${y}, ${z})`)
+const mouseMove = (x, y, buttons = 0) => b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons })
+const mouseButton = (type, x, y) => b.send('Input.dispatchMouseEvent', {
+  type, x, y, button: 'left', clickCount: 1, buttons: type === 'mousePressed' ? 1 : 0
+})
 const clickWorld = async (x, y, z) => {
   const [px, py] = await proj(x, y, z)
-  await b.clickAt(px, py)
+  await mouseMove(px, py)
+  await mouseButton('mousePressed', px, py)
+  await mouseButton('mouseReleased', px, py)
   await sleep(120)
 }
-const list = () => b.ev(`window.__h.measuring.measure.store.list().map((m) => ({ kind: m.kind, c: window.__h.measuring.measure.compute(m) }))`)
+const list = () => b.ev(`window.__h.measuring.measure.store.list().map((m) => ({ id: m.id, kind: m.kind, pts: m.pts, c: window.__h.measuring.measure.compute(m) }))`)
+const rimText = () => b.ev(`document.getElementById('measure-recipe-rim')?.textContent ?? ''`)
+const targetShown = () => b.ev(`!document.getElementById('measure-rim-target').hidden`)
+const circlePoints = (x, y, z, radius) => [0, 120, 240].map((deg) => {
+  const a = deg * Math.PI / 180
+  return [x + radius * Math.cos(a), y + radius * Math.sin(a), z]
+})
+const clickCircle = async (x, y, z, radius) => {
+  for (const point of circlePoints(x, y, z, radius)) {
+    await clickWorld(...point)
+  }
+}
+const checkUnmarkedRim = async (x, y, z, radius, lang) => {
+  const points = circlePoints(x, y, z, radius)
+  for (const input of ['touch', 'mouse']) {
+    const before = (await list()).length
+    const rawPoints = []
+    for (const point of points) {
+      const [px, py] = await proj(...point)
+      const marker = await b.ev(`(() => {
+        const { measuring, view } = window.__h
+        const { camera, canvas, modelRoot, pickAt } = view.host()
+        const box = canvas.getBoundingClientRect()
+        window.__freeRimPoint = null
+        canvas.addEventListener('pointerup', (e) => {
+          const hit = pickAt(e.clientX, e.clientY)
+          if (hit) window.__freeRimPoint = modelRoot.worldToLocal(hit.point.clone()).toArray()
+        }, { capture: true, once: true })
+        return !!measuring.measure.pickMarker(camera, ${px} - box.left, ${py} - box.top)
+      })()`)
+      check(!(await targetShown()) && marker === (input === 'mouse'), `${lang}: no rim preview before ${input === 'touch' ? 'direct touch on the model' : 'direct press on a measurement marker'}`)
+      if (input === 'touch') {
+        await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: px, y: py }] })
+        await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      } else {
+        await mouseButton('mousePressed', px, py)
+        await mouseButton('mouseReleased', px, py)
+      }
+      rawPoints.push(await b.ev('window.__freeRimPoint'))
+    }
+    const result = await list()
+    const latest = result.at(-1)
+    check(result.length === before + 1 && latest?.kind === 'circle' && latest.c.ok && rawPoints.every(Boolean) &&
+      latest.pts.every((p, i) => p.every((v, j) => Math.abs(v - rawPoints[i][j]) < 1e-8)) &&
+      !await rimText(), `${lang}: ${input} without a preview preserves the free circle and omits the recipe value`, JSON.stringify(latest))
+  }
+}
 try {
   await open('plate')
   await b.ev(`window.__h.view.frame('top')`)
   await sleep(200)
+  await b.click('#tab-params')
+  check(/Lochmitte vom Rand/.test((await b.ax('input[data-name="edge"]'))?.name), 'the German parameter already names the center reference')
   const bounds = await b.ev('window.__h.view.info().bounds')
   const [x0, y0, z0] = bounds.min
   const [x1, y1, z1] = bounds.max
@@ -41,6 +95,20 @@ try {
 
   // ----- the button, the bar, the key -----
   check((await b.ev(`document.getElementById('b-measure').getAttribute('aria-pressed')`)) === 'false' && (await b.ev(`document.getElementById('measure-bar').hidden`)), 'Messen is off at the start')
+  await b.click('#tab-measure')
+  let action = await b.ax('#b-ms-start')
+  check(action?.name === 'Messen starten', 'empty German measurement list offers Start when measuring is off')
+  await b.ev(`document.getElementById('b-ms-start').focus()`)
+  await b.key('Enter')
+  action = await b.ax('#b-ms-start')
+  check(action?.name === 'Messen beenden' && await b.ev(`window.__h.measuring.isOn() && /Messpunkte zu setzen/.test(document.querySelector('#measure-empty p').textContent)`), 'the active list offers Stop and explains how to pick points')
+  await b.key('Enter')
+  check((await b.ax('#b-ms-start'))?.name === 'Messen starten' && !await b.ev('window.__h.measuring.isOn()'), 'Enter on Stop turns measuring off and restores Start')
+  check(await b.ev(`document.activeElement.id === 'b-measure'`), 'ending from the list returns focus to the measurement toolbar button')
+  await b.click('#b-ms-start')
+  await b.key('Escape')
+  check((await b.ax('#b-ms-start'))?.name === 'Messen starten' && await b.ev(`document.activeElement.id === 'b-measure' && !window.__h.measuring.isOn()`), 'German Escape restores Start and returns focus to the toolbar')
+  await b.click('#tab-params')
   await b.ev(`document.getElementById('b-measure').focus()`)
   await b.key('Enter')
   await sleep(100)
@@ -104,19 +172,106 @@ try {
   check((await list()).length === 4, 'the finished measurements stay')
 
   // ----- a changed shape drops the old measurements; a hole of 20 mm: the circle through three rim points -----
-  await b.ev(`(() => { const set = (n, v) => { const i = document.querySelector('input[data-name="' + n + '"]'); i.focus(); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })) }; set('hole_d', 20); set('edge', 15) })()`)
+  await b.ev(`(() => { const set = (n, v) => { const i = document.querySelector('input[data-name="' + n + '"]'); i.focus(); i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })) }; set('hole_d', 20); set('edge', 14) })()`)
   await b.waitFor(`window.__h.state.build && window.__h.state.build.rev === window.__h.rev && window.__h.state.build.analysis.volume_mm3 < 22000`, 15000, 'rebuilt with the big holes')
   await sleep(300)
   check((await list()).length === 0 && /alten Messungen|old measurements/.test(await b.ev(`document.getElementById('toast').textContent`)), 'a changed shape drops the old measurements and says so', await b.ev(`document.getElementById('toast').textContent`))
   await b.ev(`document.activeElement.blur(); window.__h.measuring.setOn(true); window.__h.measuring.setMode('circle')`)
-  const hx = x0 + 15
-  const hy = y0 + 15
-  const rim = 10.15
-  for (const a of [0, 120, 240]) await clickWorld(hx + rim * Math.cos((a * Math.PI) / 180), hy + rim * Math.sin((a * Math.PI) / 180), z1)
+  const hx = x0 + 14
+  const hy = y0 + 14
+  const rimToggle = '#b-ms-rim'
+  const rimControl = await b.ax(rimToggle)
+  check(rimControl?.name === 'Lochrand wählen' && rimControl.props.pressed === 'false', 'German edge picking is explicitly available and off by default')
+  const assertNearbyCircles = async () => {
+    for (const radius of [10.4, 10.8]) {
+      await clickCircle(hx, hy, z1, radius)
+      const { kind, c } = (await list()).at(-1)
+      check(kind === 'circle' && Math.abs(c.value - 2 * radius) < 0.3 && !await rimText(), `the free circle at radius ${radius} mm keeps its own diameter and has no recipe value`, JSON.stringify(c))
+    }
+  }
+  await assertNearbyCircles()
+  await b.ev(`document.querySelector('${rimToggle}').focus()`)
+  await b.key('Enter')
+  check((await b.ax(rimToggle))?.props.pressed === 'true', 'Enter activates the explicit edge option')
+  await assertNearbyCircles()
+  const [rx, ry] = await proj(hx + 10.1, hy, z1)
+  await mouseMove(rx, ry)
+  check(await targetShown(), 'the visible snapped point is marked before selection')
+  await clickCircle(hx, hy, z1, 10.1)
   l = await list()
-  check(l.length === 1 && l[0].kind === 'circle' && Math.abs(l[0].c.value - 20) < 0.6, 'circle through three points at the rim of a 20 mm hole: diameter 20 mm (within 0.6)', JSON.stringify(l))
+  check(l.length === 5 && l[4].kind === 'circle' && Math.abs(l[4].c.value - 20) < 0.1, 'three explicit picks snap to the tessellated Ø20 rim', JSON.stringify(l))
+  check(await rimText() === 'Passender Lochrand im Rezept: Ø 20 mm' && await b.ev(`/Durchmesser/.test(document.getElementById('measure-out').firstChild.textContent)`), 'the measured diameter appears alongside a separate recipe rim value')
   if (shots) await b.shot(join(shots, 'measure-circle.png'))
+  for (const a of [0, 120, 240]) await clickWorld(3 * Math.cos((a * Math.PI) / 180), y0 + 5 + 3 * Math.sin((a * Math.PI) / 180), z1)
+  l = await list()
+  check(l.length === 6 && l[5].kind === 'circle' && !await rimText(), 'a free circle away from the recipe holes gets no assigned diameter')
+
+  // Change only recipe metadata between picks, keeping the previous geometry and completed measurements.
+  await clickWorld(hx + 10.1, hy, z1)
+  await clickWorld(hx, hy + 10.1, z1)
+  check(await b.ev(`window.__h.measuring.measure.draft()?.count === 2`), 'two explicit rim picks are pending before the recipe revision')
+  await b.click('#tab-recipe')
+  const before = await b.ev(`window.__h.rev`)
+  await b.ev(`(() => { const ta = document.getElementById('code'); const recipe = JSON.parse(ta.value); recipe.name = 'Same plate, new revision'; ta.value = JSON.stringify(recipe); ta.dispatchEvent(new Event('input', { bubbles: true })) })()`)
+  check(await b.ev(`window.__h.rev > ${before} && !window.__h.measuring.measure.draft()`), 'a new recipe revision immediately cancels the unfinished edge selection')
+  await b.waitFor(`window.__h.state.build.rev === window.__h.rev`, 15000, 'metadata-only revision rebuilt')
+  await clickWorld(hx - 10.1, hy, z1)
+  check((await list()).length === 6 && !await rimText() && await b.ev(`window.__h.measuring.measure.draft()?.count === 1`), 'a post-revision click starts a fresh draft and cannot complete the old one')
+  await b.key('Escape')
+  check(await b.ev(`!window.__h.measuring.measure.draft() && window.__h.measuring.isOn()`), 'Escape clears the pending point without leaving measuring')
   await b.ev(`window.__h.measuring.setOn(false)`)
+
+  // ----- identical recipe circles on retained, filled and separately covered rims -----
+  const fixture = resolve(here, '..', 'test', 'fixtures', 'rim-evidence.3dparam')
+  await b.open(`/h/index.html?file=${encodeURIComponent(fixture)}&lang=de`)
+  await b.waitFor('window.__h && window.__h.state.build', 30000, 'rim evidence fixture')
+  await b.ev(`window.__h.view.frame('top')`)
+  await b.click('#b-measure')
+  await b.click('#measure-modes button[data-v="circle"]')
+  await b.click(rimToggle)
+  await checkUnmarkedRim(-42, -7, 6, 2.645, 'DE')
+  const [approach, ...rest] = circlePoints(-42, -7, 6, 2.645)
+  const [sx, sy] = await proj(...approach)
+  await mouseMove(sx, sy)
+  check(await targetShown(), 'the existing measurement marker still allows an explicit rim preview')
+  await mouseButton('mousePressed', sx, sy)
+  await mouseMove(sx + 1, sy, 1)
+  await mouseMove(sx, sy, 1)
+  await mouseButton('mouseReleased', sx, sy)
+  for (const point of rest) await clickWorld(...point)
+  check((await list()).length === 3 && !await rimText(), 'movement after pressing invalidates the preview even on return to its starting pixel')
+  await b.ev(`window.__h.measuring.measure.clearAll()`)
+  const rimCases = [
+    { x: -42, radius: 2.64, name: 'retained Ø5', expected: 'Passender Lochrand im Rezept: Ø 5 mm' },
+    { x: -20, radius: 7.15, name: 'retained Ø14', expected: 'Passender Lochrand im Rezept: Ø 14 mm' },
+    { x: 2, radius: 5.12, name: 'flush-filled hole', expected: '' },
+    { x: 26, radius: 4.9, name: 'separate flush plug', expected: '' },
+    { x: 43, radius: 5.12, name: 'free surface', expected: '' }
+  ]
+  for (const [i, { x, radius, name, expected }] of rimCases.entries()) {
+    await clickCircle(x, -7, 6, radius)
+    l = await list()
+    check(l.length === i + 1 && l[i].kind === 'circle' && Math.abs(l[i].c.value - 2 * radius) < 0.6, `${name}: diameter follows the three picks (tolerance 0.6 mm)`, JSON.stringify(l[i]))
+    check(await rimText() === expected, `${name}: only a retained bore in the hit part adds a recipe value`, await rimText())
+  }
+  await b.click('#tab-measure')
+  for (const i of [0, 1, 2, 0]) {
+    await b.click(`#measure-list [data-id="${l[i].id}"] .mmain`)
+    check(await rimText() === rimCases[i].expected, `selecting measurement ${l[i].id} restores only its own proven rim reference`)
+  }
+  await clickWorld(-42 + 2.64, -7, 6)
+  await clickWorld(-20, -7 + 7.15, 6)
+  await clickWorld(-42 - 2.64, -7, 6)
+  check((await list()).length === 6 && !await rimText(), 'three edge picks across two rims cannot add a recipe value')
+  await b.click('#b-measure')
+  await b.click('#tab-features')
+  for (const [index, name] of [[3, 'filled'], [7, 'outside']]) {
+    const row = `[role="option"][data-i="${index}"]`
+    await b.ev(`document.querySelector(${JSON.stringify(row)}).scrollIntoView({ block: 'nearest' })`)
+    await b.click(row)
+    const hint = await b.ev(`document.getElementById('hole-reference').textContent`)
+    check(/nur Werkzeugpositionen/.test(hint) && !/Nächste Bohrung|Innenkanten/.test(hint), `${name} step shows a tool position without a partner or inner dimension`, hint)
+  }
 
   // ----- parts: a click chooses one (enclosure: Tub and Lid) -----
   await open('enclosure')
@@ -172,6 +327,29 @@ try {
   const px = await b.ev(`(async () => { const r = await window.__h.view.png({ size: 0, transparent: false }); const bmp = await createImageBitmap(new Blob([r.bytes], { type: 'image/png' })); const c = new OffscreenCanvas(bmp.width, bmp.height); const x = c.getContext('2d'); x.drawImage(bmp, 0, 0); const box = document.getElementById('gl').getBoundingClientRect(); return [...x.getImageData(Math.round((${lx} - box.left) * bmp.width / box.width), Math.round((${ly} - box.top) * bmp.height / box.height), 1, 1).data] })()`)
   check(px[2] - px[0] < 40, 'the chosen part is not blue in the picture (the cover is left out; a grey surface, not 37/99/235)', JSON.stringify(px))
   check((await b.ev('window.__h.view.info().selectionVisible')) === true, 'the choice is shown again after the picture')
+  await b.open(`/h/index.html?file=${encodeURIComponent(tpl('plate'))}&lang=en`)
+  await b.waitFor('window.__h && window.__h.state.build', 30000, 'English plate')
+  await b.click('#tab-params')
+  check(/Hole center from edge/.test((await b.ax('input[data-name="edge"]'))?.name), 'the English parameter already names the center reference')
+  await b.click('#tab-measure')
+  check((await b.ax('#b-ms-start'))?.name === 'Start measuring', 'empty English measurement list offers Start')
+  await b.click('#b-ms-start')
+  check((await b.ax('#b-ms-start'))?.name === 'Stop measuring' && await b.ev('window.__h.measuring.isOn()'), 'English active list offers Stop')
+  await b.click('#measure-modes button[data-v="circle"]')
+  check((await b.ax(rimToggle))?.name === 'Pick hole rim' && (await b.ax(rimToggle))?.props.pressed === 'false', 'English edge picking is off by default')
+  await b.click(rimToggle)
+  check((await b.ax(rimToggle))?.props.pressed === 'true' && await b.ev(`document.getElementById('measure-out').textContent.includes('Click three marked points')`), 'English edge picking explains the visible targets')
+  await b.ev(`window.__h.view.frame('top')`)
+  await sleep(200)
+  await checkUnmarkedRim(x0 + 8, y0 + 8, z1, 2.645, 'EN')
+  await clickCircle(x0 + 8, y0 + 8, z1, 2.645)
+  check(await rimText() === 'Matching hole rim in the recipe: Ø 5 mm', 'English marked clicks on the same measurement markers show the recipe diameter')
+  await b.ev(`window.__h.measuring.measure.clearAll()`)
+  await b.click('#b-ms-start')
+  check((await b.ax('#b-ms-start'))?.name === 'Start measuring' && !await b.ev('window.__h.measuring.isOn()'), 'English Stop turns the mode off')
+  await b.click('#b-ms-start')
+  await b.key('Escape')
+  check((await b.ax('#b-ms-start'))?.name === 'Start measuring' && await b.ev(`document.activeElement.id === 'b-measure' && !window.__h.measuring.isOn()`), 'English Escape restores Start and returns focus to the toolbar')
   check(!b.logs().some((x) => /csp-violation|EXCEPTION|rejection/.test(x)), 'no CSP violation, no exception in the whole run', b.logs().filter((x) => /csp|EXC|rejection/.test(x)).join(' | '))
 } catch (e) {
   console.log('FAIL exception', e && e.message)

@@ -134,17 +134,17 @@ try {
   await b.waitFor(`window.__h.state.build && !window.__h.state.buildError`, 20000, 'the shape')
   check((await state('s.build.analysis.watertight')) && (await b.ev(`document.getElementById('banner').hidden`)) && !(await b.ev(`document.getElementById('b-export').disabled`)), 'without the steps the shape is calculated, the notice is gone and Export is on')
 
-  // ----- Export: STEP is listed and marked; "Make copy" stays off while it is chosen -----
+  // ----- Export: STEP is listed and marked; "Prepare export" stays off while it is chosen -----
   await b.open(q(tpl('plate')))
   await b.waitFor('window.__h && window.__h.state.build', 30000, 'plate')
   await b.click('#b-export')
   await b.waitFor(`document.getElementById('ex-format')`, 5000, 'the export dialog')
   ax = await b.ax('#ex-format [data-f="step"]')
   check(ax && ax.role === 'radio' && ax.name === `STEP: ${NOT}`, 'screen reader: the STEP choice is named "STEP: braucht den präzisen Kern (in dieser Fassung nicht enthalten)"', JSON.stringify(ax))
-  check(/STEP braucht den präzisen Kern und ist in dieser Fassung nicht enthalten/.test(await b.ev(`document.getElementById('ex-note').textContent`)), 'the dialog says it in plain text under the choices (visible without a pointer)')
-  check(await b.ev(`document.getElementById('b-ex-make').disabled === false && document.querySelector('#ex-format [aria-checked="true"]').dataset.f === '3mf'`), '3MF is chosen and "Kopie erstellen" is on')
+  check(/STEP.*\.3dparam.*Ansichtsumschalter.*3D Modeler Precise/.test(await b.ev(`document.getElementById('ex-note').textContent`)), 'the note gives the route from the recipe to Precise when STEP is chosen')
+  check(await b.ev(`document.getElementById('b-ex-make').disabled === false && document.querySelector('#ex-format [aria-checked="true"]').dataset.f === '3mf'`), '3MF is chosen and "Export vorbereiten" is on')
   await b.click('#ex-format [data-f="step"]')
-  check(await b.ev(`document.getElementById('b-ex-make').disabled === true && document.getElementById('ex-size').textContent === '–'`), 'with STEP chosen "Kopie erstellen" is off')
+  check(await b.ev(`document.getElementById('b-ex-make').disabled === true && document.getElementById('ex-size').textContent === '–'`), 'with STEP chosen "Export vorbereiten" is off')
   if (shots) await b.shot(join(shots, 'lite-export.png'))
   await b.key('Escape')
   await b.open(q(tpl('plate')))

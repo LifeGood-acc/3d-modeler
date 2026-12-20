@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0
+
+Release notes: `RELEASE-NOTES-0.15.0.md`.
+
+- Prepare exports from the current revision, review mesh copy details and save with a revision identifier in the suggested filename. Recipe edits invalidate prepared copies. Once Orca's Save dialog opens, Orca holds the earlier bytes. Cancel the dialog and prepare a fresh copy if the recipe changes.
+- Use visible rim picks in Circle measurement to compare a mesh diameter with the corresponding recipe bore. Points must belong to the same verified rim, including for patterned holes. New recipes demonstrate plate export, hole spacing and separate bores.
+- English and German READMEs with a workflow diagram, keyboard navigation for horizontal tabs, and GitHub Actions for project tests, vendored build verification and privacy checks.
+- Same permissions: `sandboxed-ui`, no capabilities, no network, no `eval`.
+
 ## 0.14.4
 
 Release notes: `RELEASE-NOTES-0.14.4.md`.

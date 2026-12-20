@@ -1,0 +1,13 @@
+{
+  "format": "3dparam", "version": 1, "unit": "mm", "name": "Hole rim evidence",
+  "features": [
+    { "type": "box", "part": "Base", "size": [120, 50, 6] },
+    { "type": "hole", "part": "Base", "name": "Open 5", "d": 5, "depth": "through", "at": [-42, -7, 0] },
+    { "type": "hole", "part": "Base", "name": "Open 14", "d": 14, "depth": "through", "at": [-20, -7, 0] },
+    { "type": "hole", "part": "Base", "name": "Filled", "d": 10, "depth": "through", "at": [2, -7, 0] },
+    { "type": "box", "part": "Base", "size": [15, 15, 6], "at": [2, -7, 0] },
+    { "type": "hole", "part": "Base", "name": "Covered", "d": 10, "depth": "through", "at": [26, -7, 0] },
+    { "type": "cylinder", "part": "Plug", "d": 10, "h": 6, "at": [26, -7, 0] },
+    { "type": "hole", "part": "Base", "name": "Outside", "d": 10, "depth": "through", "at": [85, -7, 0] }
+  ]
+}

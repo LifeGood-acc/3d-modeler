@@ -2,6 +2,8 @@
 
   python3 dev/harness_server.py [port]
   open  http://127.0.0.1:8765/h/index.html?file=/abs/path/recipe.3dparam&lang=de
+  for synthetic examples only: python3 dev/harness_server.py 8765 --synthetic-only
+  open  http://127.0.0.1:8765/h/index.html?demo=plate&lang=de  (or demo=spacing, demo=separate)
 
 `file` is read-only (served by this script) and must end in .3dparam; without it the page runs as the PANEL (no document). `orca.document.session`
 is a stand-in with an in-memory text: window.__docText (what Orca would hold), window.__changes (every change the editor sent), window.__outside(text)
@@ -11,6 +13,8 @@ is a stand-in with an in-memory text: window.__docText (what Orca would hold), w
 import http.server, json, os, sys, urllib.parse
 
 ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), '..', 'editor'))
+EXAMPLES = os.path.join(os.path.dirname(ROOT), 'examples')
+DEMO_FILES = {'plate': 'export-plate.3dparam', 'spacing': 'hole-spacing.3dparam', 'separate': 'separate-holes.3dparam'}
 SHIM = """<script>
 (() => {
   const q = new URLSearchParams(location.search)
@@ -33,6 +37,33 @@ SHIM = """<script>
   }
   window.__changes = []
   window.__saved = null
+  window.__saveRequests = 0
+  const demo = q.get('demo')
+  const confirmSave = (name) => new Promise((resolve) => {
+    const de = q.get('lang') === 'de'
+    const dialog = document.createElement('dialog')
+    dialog.setAttribute('aria-labelledby', 'harness-save-title')
+    const title = document.createElement('h2')
+    title.id = 'harness-save-title'
+    title.textContent = de ? 'Datei speichern (Simulation)' : 'Save file (simulation)'
+    const file = document.createElement('p')
+    file.textContent = name
+    for (const [value, label] of [['cancel', de ? 'Abbrechen' : 'Cancel'], ['save', de ? 'Speichern' : 'Save'], ['error', de ? 'Fehler simulieren' : 'Simulate error']]) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.value = value
+      button.textContent = label
+      button.addEventListener('click', () => dialog.close(value))
+      dialog.append(button)
+    }
+    dialog.prepend(title, file)
+    dialog.addEventListener('close', () => {
+      dialog.remove()
+      resolve(dialog.returnValue)
+    }, { once: true })
+    document.body.append(dialog)
+    dialog.showModal()
+  })
   const themeHandlers = []
   window.__theme = (name) => {
     document.documentElement.classList.remove('dark', 'light')
@@ -43,11 +74,29 @@ SHIM = """<script>
     themeHandlers.forEach((f) => f({ colorScheme: name }))
   }
   const base = { locale: q.get('lang') || 'en', on(ev, f) { if (ev === 'theme') themeHandlers.push(f); return { dispose() {} } },
-    host: { async call(m, p) { if (m !== 'files.saveAs') throw new Error('not_permitted ' + m); window.__saved = { m, bytes: p.data.byteLength, name: p.suggestedName, mime: p.mimeType }; window.__savedData = p.data; if (q.get('savecancel')) return { status: 'cancelled' }; return { status: 'saved' } } } }
-  if (q.get('file') || q.get('doctext') !== null) {
+    host: { async call(m, p) {
+      if (m !== 'files.saveAs') throw new Error('not_permitted ' + m)
+      window.__saveRequests++
+      const action = demo ? await confirmSave(p.suggestedName) : q.get('savecancel') ? 'cancel' : 'save'
+      if (action === 'error') throw new Error('Test save error')
+      if (action !== 'save') return { status: 'cancelled' }
+      window.__saved = { m, bytes: p.data.byteLength, name: p.suggestedName, mime: p.mimeType }
+      window.__savedData = p.data
+      if (demo && q.get('download') === '1') {
+        const url = URL.createObjectURL(new Blob([p.data], { type: p.mimeType }))
+        const link = document.createElement('a')
+        link.href = url
+        link.download = p.suggestedName
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+      return { status: 'saved' }
+    } } }
+  if (demo || q.get('file') || q.get('doctext') !== null) {
     let text = null
     let replaceHandler = null
-    const ready = q.get('file') ? fetch('/file?p=' + encodeURIComponent(q.get('file'))).then((r) => r.text()) : Promise.resolve(q.get('doctext'))
+    const ready = demo ? fetch('/demo/' + encodeURIComponent(demo)).then((r) => r.text())
+      : q.get('file') ? fetch('/file?p=' + encodeURIComponent(q.get('file'))).then((r) => r.text()) : Promise.resolve(q.get('doctext'))
     base.document = {
       async session(opts) {
         text = await ready
@@ -74,7 +123,15 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(body)
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
+        if u.path.startswith('/demo/'):
+            name = DEMO_FILES.get(u.path[6:])
+            if not name:
+                return self.send(404, b'no', 'text/plain')
+            with open(os.path.join(EXAMPLES, name), 'rb') as recipe:
+                return self.send(200, recipe.read(), 'text/plain; charset=utf-8')
         if u.path == '/file':
+            if self.server.synthetic_only:
+                return self.send(404, b'no', 'text/plain')
             p = os.path.realpath(urllib.parse.parse_qs(u.query).get('p', [''])[0])
             if not p.lower().endswith('.3dparam') or not os.path.isfile(p):
                 return self.send(404, b'no', 'text/plain')
@@ -88,9 +145,11 @@ class H(http.server.BaseHTTPRequestHandler):
             ctype = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.3dparam': 'application/json', '.gz': 'application/gzip'}.get(os.path.splitext(p)[1], 'application/octet-stream')
             if rel == 'index.html':
                 data = data.replace(b'<link rel="stylesheet"', SHIM.encode() + b'<link rel="stylesheet"', 1)
-            return self.send(200, data, ctype, csp=rel == 'index.html' and urllib.parse.parse_qs(u.query).get('csp', ['1'])[0] != '0')
+            return self.send(200, data, ctype, csp=rel == 'index.html' and (self.server.synthetic_only or urllib.parse.parse_qs(u.query).get('csp', ['1'])[0] != '0'))
         self.send(404, b'no', 'text/plain')
 
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-    http.server.ThreadingHTTPServer(('127.0.0.1', port), H).serve_forever()
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', port), H)
+    server.synthetic_only = '--synthetic-only' in sys.argv[2:]
+    server.serve_forever()
