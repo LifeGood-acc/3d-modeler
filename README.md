@@ -127,6 +127,8 @@ This is not legal advice; the duties come from the license texts.
 
 ## Development
 
+Put detailed notes for each new version in `docs/releases/<version>.md` and link to them from the version summary in [CHANGELOG.md](CHANGELOG.md).
+
 Run the existing Node test suite without Orca using Node.js 20 or newer and Python 3 (for test fixtures where needed):
 
 ```sh

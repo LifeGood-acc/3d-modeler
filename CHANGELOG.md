@@ -2,7 +2,7 @@
 
 ## 0.15.0
 
-Release notes: `RELEASE-NOTES-0.15.0.md`.
+[Release notes](docs/releases/0.15.0.md)
 
 - Prepare exports from the current revision, review mesh copy details and save with a revision identifier in the suggested filename. Recipe edits invalidate prepared copies. Once Orca's Save dialog opens, Orca holds the earlier bytes. Cancel the dialog and prepare a fresh copy if the recipe changes.
 - Use visible rim picks in Circle measurement to compare a mesh diameter with the corresponding recipe bore. Points must belong to the same verified rim, including for patterned holes. New recipes demonstrate plate export, hole spacing and separate bores.
@@ -11,14 +11,14 @@ Release notes: `RELEASE-NOTES-0.15.0.md`.
 
 ## 0.14.4
 
-Release notes: `RELEASE-NOTES-0.14.4.md`.
+[Release notes](docs/releases/0.14.4.md)
 
 - **Export size verdict corrected:** a copy is judged against one limit for opening in a tab, 50 MiB for every format (binary or text), and against 64 MiB for the Save dialog. This corrects the statement in 0.14.3 / 0.16.0 that binary copies open in a tab up to 64 MiB. Measured in the Orca window (1.4.305): a binary STL of 54.9 MB is refused with "File too large: 54.9MB exceeds 50MB limit", one of 45 MB opens.
 - Same permissions: `sandboxed-ui`, no capabilities, no network, no `eval`.
 
 ## 0.14.3
 
-Release notes: `RELEASE-NOTES-0.14.3.md`.
+[Release notes](docs/releases/0.14.3.md)
 
 - **Labelled examples:** every parameter of the six examples has an English and a German label, so the parameter bar no longer shows raw names such as `bolt_circle` and `head_d`. A new test (`test/example-labels.test.mjs`) keeps it that way.
 - **Shared code brought up to date:** the drop area of the shared page shell centres safely (it was cut off at the top when there was little room), and the parts list keeps its height. A copy made in this plugin of a binary format (GLB, STL, 3MF, PLY) is now judged against Orca's 64 MiB limit for opening a file in a tab (OBJ, a text format, stays at 50 MiB); the limit comes from Orca's source and was not measured in the window.
@@ -28,7 +28,7 @@ Release notes: `RELEASE-NOTES-0.14.3.md`.
 
 ## 0.14.2
 
-Release notes: `RELEASE-NOTES-0.14.2.md`.
+[Release notes](docs/releases/0.14.2.md)
 
 - **New cover image:** the catalog cover shows the plugin's name, icon and a one-line description above a screenshot of a pipe clamp built from five parameters, with dimensions in the view and the 3D-printing check.
 - The README describes the new cover image.
@@ -40,7 +40,7 @@ Release notes: `RELEASE-NOTES-0.14.2.md`.
 
 ## 0.14.1
 
-Release notes: `RELEASE-NOTES-0.14.1.md`.
+[Release notes](docs/releases/0.14.1.md)
 
 - **Points to 3D Modeler Precise:** the description, the README (sections at the top and "Small edition"), `LICENSES.md`, `THIRD_PARTY_NOTICES.md` and `docs/AGENT-GUIDE.md` link the separate plugin 3D Modeler Precise (https://github.com/LifeGood-acc/3d-modeler-precise), which has fillet, chamfer, shell and STEP export. The sentences saying that a later version may bring the precise kernel are gone.
 - **Install only one of the two:** both plugins open `.3dparam` files; the description and the README say so.
