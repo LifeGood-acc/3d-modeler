@@ -9,6 +9,16 @@
 - English and German READMEs with a workflow diagram, keyboard navigation for horizontal tabs, and GitHub Actions for project tests, vendored build verification and privacy checks.
 - Same permissions: `sandboxed-ui`, no capabilities, no network, no `eval`.
 
+## Earlier releases
+
+- [0.14.4](docs/releases/0.14.4.md) — corrected export size limits.
+- [0.14.3](docs/releases/0.14.3.md) — labelled example parameters and shared interface updates.
+- [0.14.2](docs/releases/0.14.2.md) — new catalog cover and distinct template names.
+- [0.14.1](docs/releases/0.14.1.md) — links to the separate Precise edition.
+
+<details>
+<summary>Detailed history before 0.15.0</summary>
+
 ## 0.14.4
 
 [Release notes](docs/releases/0.14.4.md)
@@ -97,3 +107,5 @@ Release notes (short):
 - **0.3.0:** the agent bridge: the open editor takes a changed file at once (three-way merge by parameter name), errors carry their line and column, the command line `tools/3dparam.mjs` (`check`, `build`, `schema`), the JSON Schema, `docs/AGENT-GUIDE.md`, `docs/FORMAT.md`, six examples.
 - **0.2.0:** the recipe steps fillet, chamfer (edge rules instead of clicks) and shell (hollow) and STEP export, made by a precise kernel that is loaded only when needed; the recipe field `engine`. This edition does not include that kernel (see 0.13.0).
 - **0.1.0:** the first version: recipe format `.3dparam` (parameters with expressions; box, cylinder, sphere, extrude, revolve, hole; patterns, mirror), the mesh kernel manifold-3d in a worker, live preview, checks for 3D printing, export as a copy (3MF, STL, GLB, OBJ, PLY), undo and redo, five templates, `sandboxed-ui` with no capabilities.
+
+</details>
