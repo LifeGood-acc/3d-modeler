@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.1
+
+[Release notes](docs/releases/0.15.1.md)
+
+- Refresh the catalog and README cover with a dimensioned pipe clamp and update the cover generator.
+
 ## 0.15.0
 
 [Release notes](docs/releases/0.15.0.md)

@@ -10,7 +10,7 @@ editor takes the change over. Runs fully offline.
 
 **This is the small edition.** It has the fast mesh kernel only (manifold-3d, 0.5 MB). Four things need the precise kernel, which is not in this package: the steps **fillet**, **chamfer** and **shell**, and **STEP export**. They are in the separate plugin [3D Modeler Precise](https://github.com/LifeGood-acc/3d-modeler-precise). Here they stay visible in the interface and are marked *needs the precise kernel (not included in this edition)*; a recipe that uses them opens with an explanation instead of an error (see "Small edition" below). **Both plugins can be installed together:** both open `.3dparam` files. With both installed, Orca opens such a file in 3D Modeler (Orca picks between two default editors by plugin id, and a plugin cannot change that); choose **3D Modeler Precise** in the view toggle above the file, which is recommended for fillets, chamfers, shells and STEP. In the + menu this edition's templates are called "3D Modeler (small): …", so none is listed twice. Because OpenCascade (LGPL-2.1) is not in the package, nothing in it is LGPL.
 
-![3D Modeler: a pipe clamp built from five parameters in five steps, with dimensions in the view and the 3D-printing check on the right](docs/images/cover.png)
+![3D Modeler: a half pipe clamp with two screw holes, 14 mm width and 22 mm inner diameter](docs/images/cover.png)
 
 [Using it](#using-it) · [Recipe format](#the-recipe-format-version-1) · [Agent bridge](#the-agent-bridge) · [Installation](#install) · [Tests](#tests)
 
