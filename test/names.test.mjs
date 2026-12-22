@@ -13,6 +13,7 @@ const SIBLINGS = {
       "3D Modeler Precise: Plate with holes",
       "3D Modeler Precise: Angle bracket",
       "3D Modeler Precise: Enclosure with lid",
+      "3D Modeler Precise: Enclosure, put together",
       "3D Modeler Precise: Spacer",
       "3D Modeler Precise: Gear blank",
       "3D Modeler Precise: Bolt-circle flange",

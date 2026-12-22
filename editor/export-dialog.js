@@ -38,6 +38,9 @@ export function openExportDialog(ctx) {
   if ((kind === 'image' && !canImage) || (kind === 'film' && !canFilm)) kind = 'file'
   if (!edition.precise && format === 'step') format = '3mf' // a remembered choice that this edition cannot make
   const startedRev = ctx.rev()
+  const assembly = ctx.assembly() // { parts, part, size } or null: the recipe says how its parts go together
+  let layout = 'print' // never remembered: what is saved without a choice is the print layout
+  const hasLayout = () => !!assembly && kind === 'file' && (format === 'glb' || (format === 'step' && edition.precise)) // the other formats are for printing
   const revision = `r${startedRev}-${new Date().toISOString().replace(/[-:.]/g, '')}`
   const isCurrent = () => ctx.rev() === startedRev && ctx.canExport()
   let cancelled = false
@@ -103,7 +106,8 @@ export function openExportDialog(ctx) {
       const bgSeg = radios({ id: 'ex-img-bg', label: T('ex_img_bg'), items: [{ id: 'false', text: T('ex_img_bg_view') }, { id: 'true', text: T('ex_img_bg_clear') }], get: () => String(imageClear), set: (v) => ((imageClear = v === 'true'), remember(), upd()) })
       const secSeg = radios({ id: 'ex-film-sec', label: T('ex_film_len'), items: FILM_SECONDS.map((v) => ({ id: v, text: T('ex_seconds', { n: v }) })), get: () => filmSeconds, set: (v) => ((filmSeconds = v), remember(), upd()) })
       const fsizeSeg = radios({ id: 'ex-film-size', label: T('ex_film_size'), items: FILM_SIZES.map((v) => ({ id: v, text: String(v) })), get: () => filmSize, set: (v) => ((filmSize = v), remember(), upd()) })
-      const segs = [kindSeg, fmtSeg, sizeSeg, bgSeg, secSeg, fsizeSeg]
+      const laySeg = radios({ id: 'ex-layout', label: T('layout_label'), items: ['print', 'assembly'].map((id) => ({ id, text: T('layout_' + id), title: T(`layout_${id}_tip`) })), get: () => layout, set: (v) => ((layout = v), upd()) })
+      const segs = [kindSeg, fmtSeg, laySeg, sizeSeg, bgSeg, secSeg, fsizeSeg]
       let saveAttempt = null
       function staleMessage(attempt) {
         if (!attempt) return T('ex_stale')
@@ -154,6 +158,7 @@ export function openExportDialog(ctx) {
       }
       ctx.setExportInvalidation(invalidate)
       const fFmt = field('file', T('ex_fmt'), fmtSeg)
+      const fLay = field('file', T('layout_label'), laySeg)
       const fSize = field('image', T('ex_img_size'), sizeSeg)
       const fBg = field('image', T('ex_img_bg'), bgSeg)
       const fSec = field('film', T('ex_film_len'), secSeg)
@@ -168,24 +173,27 @@ export function openExportDialog(ctx) {
       }
       const current = () => {
         const f = kind === 'file' ? EXPORT_FORMATS.find((x) => x.id === format) : kind === 'image' ? IMAGE_FORMAT : FILM_FORMAT
-        const name = kind === 'file' ? exportName(state.fileName, state.recipe.name, f.ext, revision) : mediaName(state.fileName, state.recipe.name, kind, revision)
+        const name = kind === 'file' ? exportName(state.fileName, state.recipe.name, f.ext, (layout === 'assembly' ? 'assembly-' : '') + revision) : mediaName(state.fileName, state.recipe.name, kind, revision)
         return { name, mime: f.mime }
       }
       const fileSize = (n) => n < 1000 ? fmt(n, 0) + ' B' : n < 1e6 ? fmt(n / 1000, 1) + ' ' + T('kb') : fmt(n / 1e6, 2) + ' ' + T('mb')
       function upd() {
         for (const k of Object.keys(sections)) for (const w of sections[k]) w.hidden = k !== kind
         for (const r of unitRows) r.hidden = kind !== 'file'
+        fLay.hidden = !hasLayout()
+        if (!hasLayout()) layout = 'print'
         for (const sg of segs) sg.sync()
         lead.textContent = T('ex_lead_' + kind)
         const noteKey = kind === 'file' && format === 'step' ? (edition.precise ? 'ex_note_step' : 'ex_step_lite') : 'ex_note_' + kind
         note.textContent = T(noteKey)
+        if (layout === 'assembly') note.textContent = T('ex_note_assembly') + (format === 'step' ? ' ' + note.textContent : '')
         if (kind === 'file' && (format === 'stl' || format === 'ply')) note.textContent += ' ' + T('ex_loss_' + format)
         nameCell.textContent = current().name
         sizeLabel.textContent = T('ex_size_est')
         if (kind === 'file') {
-          const est = estimateExport(format, state.build.part)
+          const est = estimateExport(format, layout === 'assembly' ? assembly.part : state.build.part)
           sizeCell.textContent = est === null ? '–' : fileSize(est)
-          dimensionsCell.textContent = state.build.analysis.size_mm.map((n) => fmt(n, 2)).join(' × ') + ' mm'
+          dimensionsCell.textContent = (layout === 'assembly' ? assembly.size : state.build.analysis.size_mm).map((n) => fmt(n, 2)).join(' × ') + ' mm'
           unitCell.textContent = T(format === 'glb' ? 'ex_unit_glb' : format === '3mf' || format === 'step' ? 'ex_unit_v' : 'ex_unit_plain')
           axesCell.textContent = T(format === 'glb' ? 'ex_axes_y' : 'ex_axes_z')
         } else if (kind === 'image') {
@@ -206,7 +214,7 @@ export function openExportDialog(ctx) {
       /** The bytes of what the person chose; null when a recording was cancelled. */
       async function makeBytes() {
         if (kind === 'file' && format === 'step' && !edition.precise) throw new Error(T('ex_step_lite'))
-        if (kind === 'file') return format === 'step' ? await makeStep(ctx, info) : await exportFormat(format, state.build.partList || { ...state.build.part, name: state.recipe.name || 'Model' })
+        if (kind === 'file') return format === 'step' ? await makeStep(ctx, info) : await exportFormat(format, layout === 'assembly' ? assembly.parts : state.build.partList || { ...state.build.part, name: state.recipe.name || 'Model' })
         if (kind === 'image') return (await view.png({ size: imageSize, transparent: imageClear })).bytes
         stopBtn.hidden = false
         progress.hidden = false
@@ -279,6 +287,7 @@ export function openExportDialog(ctx) {
         lead,
         kindSeg.el,
         fFmt,
+        fLay,
         fSize,
         fBg,
         fSec,

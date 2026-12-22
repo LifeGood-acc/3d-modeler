@@ -141,9 +141,9 @@ try {
   await b.waitFor(`document.getElementById('ex-format')`, 5000, 'the export dialog')
   ax = await b.ax('#ex-format [data-f="step"]')
   check(ax && ax.role === 'radio' && ax.name === `STEP: ${NOT}`, 'screen reader: the STEP choice is named "STEP: braucht den präzisen Kern (in dieser Fassung nicht enthalten)"', JSON.stringify(ax))
-  check(/STEP.*\.3dparam.*Ansichtsumschalter.*3D Modeler Precise/.test(await b.ev(`document.getElementById('ex-note').textContent`)), 'the note gives the route from the recipe to Precise when STEP is chosen')
   check(await b.ev(`document.getElementById('b-ex-make').disabled === false && document.querySelector('#ex-format [aria-checked="true"]').dataset.f === '3mf'`), '3MF is chosen and "Export vorbereiten" is on')
   await b.click('#ex-format [data-f="step"]')
+  check(/STEP.*\.3dparam.*Ansichtsumschalter.*3D Modeler Precise/.test(await b.ev(`document.getElementById('ex-note').textContent`)), 'the note gives the route from the recipe to Precise when STEP is chosen')
   check(await b.ev(`document.getElementById('b-ex-make').disabled === true && document.getElementById('ex-size').textContent === '–'`), 'with STEP chosen "Export vorbereiten" is off')
   if (shots) await b.shot(join(shots, 'lite-export.png'))
   await b.key('Escape')
@@ -200,7 +200,7 @@ try {
   await b.open('/h/index.html?lang=de')
   await b.waitFor(`document.querySelector('[data-tpl]')`, 15000, 'the start page')
   const ids = await b.ev(`[...document.querySelectorAll('[data-tpl]')].map((x) => x.dataset.tpl)`)
-  check(ids.join() === 'plate,angle,enclosure,spacer,gear-blank,flange', 'the start page offers six templates, none that needs the precise kernel', ids.join())
+  check(ids.join() === 'plate,angle,enclosure,enclosure-assembled,spacer,gear-blank,flange', 'the start page offers seven templates, none that needs the precise kernel', ids.join())
 
   // ----- narrow: the notice fits -----
   await b.resize(420, 800)

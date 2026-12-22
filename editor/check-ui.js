@@ -71,6 +71,8 @@ export function renderCheck(pane, ctx) {
       )
     ),
     a.perPart ? partsBlock(a.perPart, ctx) : null,
+    ctx.fitBlock ? ctx.fitBlock() : null,
+    ctx.listBlock ? ctx.listBlock(rho) : null,
     th && !stale ? h('div', { class: 'note-box' + (th.hint ? ' warn' : ''), text: th.hint ? T('wall_hint', { min: fmt(minWall, 2) }) : T('wall_ok', { min: fmt(minWall, 2) }) }) : null,
     h('div', { class: 'field' }, h('label', { for: 'c-minwall', text: T('wall_limit') }), wallIn),
     h('div', { class: 'field' }, h('label', { for: 'c-material', text: T('material') }), matSel),
