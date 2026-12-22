@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.16.0
+
+[Release notes](docs/releases/0.16.0.md)
 
 - Read an `assembly` in the recipe: where the parts sit when they are put together and which fit is wanted (contact, a gap, an overlap). The print layout and the exported files stay as they are.
 - Check the fit on the command line: `check` names parts that overlap or have the wrong gap, with the line of the recipe, and ends with exit code 1.

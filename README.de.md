@@ -24,6 +24,12 @@ Wähle für eine Bohrung unterhalb von *Durchmesser* in der Zeile *Durchgangsloc
 
 [Gehäuse und Deckel gemeinsam im Editor ansehen](docs/images/enclosure.png). [Ausgewähltes Gehäuseteil im Dunkelmodus ansehen](docs/images/selection-dark.png).
 
+### Teile zusammenbauen
+
+Wähle die Vorlage **Gehäuse, zusammengebaut** und wechsle unter der Ansicht zu **Zusammenbau**. Ziehe die Teile mit dem Regler auseinander und sieh unter **Prüfen** nach, wie sie zusammenpassen.
+
+![Das Gehäuse im Zusammenbau, Deckel und Füße auseinandergezogen, daneben die Liste der Paare, die anliegen](docs/images/assembly.png)
+
 ## Angeforderte Berechtigungen
 
 `execution: "sandboxed-ui"` und **keine zusätzlichen Berechtigungen (Capabilities)**: Das Plugin zeigt seinen eigenen Code in abgeschotteten Panels oder Editoren in Orca an; ein Editor liest jede Datei, die er öffnet.
